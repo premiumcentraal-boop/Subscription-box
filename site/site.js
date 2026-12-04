@@ -87,6 +87,7 @@
       en.target.dispatchEvent(new CustomEvent("revealed"));
     }), { rootMargin: "0px 0px -8% 0px", threshold: .08 });
     rv.forEach((el) => io.observe(el));
+    root.classList.add("rv-on");   /* hide-until-seen only once the observer is running, so a script failure never hides content */
   }
 
   /* ---------- Pointer spotlight on cards ---------- */
@@ -197,7 +198,7 @@
     if (matchMedia("(hover: hover) and (pointer: fine)").matches && !calm) {
       stage.addEventListener("pointermove", (e) => {
         const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        now.style.setProperty("--ry", (x * 10).toFixed(2) + "deg"); now.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg");
+        now.style.setProperty("--ry", (x * 6).toFixed(2) + "deg"); now.style.setProperty("--rx", (-y * 5).toFixed(2) + "deg");
         const n = now.getBoundingClientRect();
         now.style.setProperty("--mx", e.clientX - n.left + "px"); now.style.setProperty("--my", e.clientY - n.top + "px");
       });
@@ -259,5 +260,23 @@
 
   if (!window.__repick) window.__repick = syncTry;
   syncTry();
+  /* ---------- Confirm card: one tap, then confirmed ---------- */
+  const cc = $("#ccBtn");
+  if (cc) cc.addEventListener("click", () => {
+    if (cc._done) return; cc._done = true;
+    Motion.morph(cc, '<span class="spin"></span>');
+    setTimeout(() => {
+      Motion.morph(cc, Motion.CHECK + "Confirmed"); cc.classList.add("is-done");
+      $("#ccSub").textContent = "Email confirmed · just now"; toast("Disney+ email confirmed");
+      setTimeout(() => { Motion.morph(cc, "Confirm"); cc.classList.remove("is-done"); $("#ccSub").textContent = "Confirm your email address"; cc._done = false; }, calm ? 1500 : 3200);
+    }, calm ? 0 : 650);
+  });
+
+  /* ---------- Decoration pauses when it is off screen ---------- */
+  if ("IntersectionObserver" in window) {
+    const pauser = new IntersectionObserver((es) => es.forEach((en) => en.target.classList.toggle("paused", !en.isIntersecting)));
+    $$(".stage, .steps").forEach((el) => pauser.observe(el));
+  }
+
   Motion.init();
 })();

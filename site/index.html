@@ -9,6 +9,10 @@
 <meta name="description" content="Forward your subscription mail to your own Subbox address. Sign-in codes, confirmations and logins land in one place, ready to copy.">
 <meta property="og:title" content="Subbox: every code and login in one quiet box">
 <meta property="og:description" content="One address for every subscription. Codes, confirmations and logins in one place.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238E1B3A'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round' transform='translate(4 4)'%3E%3Cpath d='M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z'/%3E%3Cpath d='M4 8.5 12 13l8-4.5M12 13v7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="site.css">
 <script src="boot.js"></script>
@@ -20,8 +24,8 @@
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol>
-  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
-  <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9h6v6H9z"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M12 3.5v8M6.6 6.9a7.5 7.5 0 1 0 10.8 0"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 2 2m-4 0 2 2"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
@@ -81,16 +85,12 @@
       </div>
 
       <div class="stage rv" style="--d:120ms" aria-label="Example: a Netflix sign-in code in Subbox" role="group" id="stage">
-        <div class="pass-peek" data-brand="netflix">
-          <div class="p-top"><span data-logo="netflix" data-size="28"></span>Netflix</div>
-          <div class="k">Email</div><div class="v">alex.netflix@subbox.mail</div>
-          <div class="k">Password</div><div class="v dots">••••••••••</div>
-        </div>
-        <div class="float f1" style="--rot:-8deg"><span data-logo="spotify" data-size="64"></span></div>
-        <div class="float f2" style="--rot:6deg"><span data-logo="disney" data-size="56"></span></div>
-        <div class="float f3" style="--rot:7deg"><span data-logo="videoland" data-size="56"></span></div>
-        <div class="float f4" style="--rot:-5deg"><span data-logo="hbomax" data-size="64"></span></div>
-        <div class="float f5" style="--rot:4deg"><span data-logo="appletv" data-size="48"></span></div>
+        <div class="orb o1" aria-hidden="true"><span data-logo="spotify" data-size="60"></span></div>
+        <div class="orb o2" aria-hidden="true"><span data-logo="hbomax" data-size="52"></span></div>
+        <div class="orb o3" aria-hidden="true"><span data-logo="appletv" data-size="44"></span></div>
+        <div class="nowwrap">
+          <div class="peek p2" aria-hidden="true"></div>
+          <div class="peek p1" aria-hidden="true"><span data-logo="disney" data-size="28"></span><span class="pk-t"><b>Disney+</b><span class="sep"> · </span>Confirm email</span><span class="pk-b">Confirm</span></div>
         <div class="now" id="now">
           <div class="now-top"><span data-logo="netflix" data-size="28"></span>Netflix · Sign-in code<span class="time">just now</span></div>
           <div class="now-code" id="nowCode" aria-label="482 913">482 913</div>
@@ -101,6 +101,7 @@
           <button class="btn btn-light" id="nowCopy" type="button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy code</button>
           <p class="now-foot">from info@account.netflix.com</p>
         </div>
+        </div>
       </div>
     </div>
   </section>
@@ -108,7 +109,7 @@
   <!-- Works with -->
   <section class="works" aria-label="Works with">
     <div class="wrap works-in">
-      <p class="fine">Works with the mail from any service, including</p>
+      <p class="fine">Works with mail from any service, including</p>
       <div class="works-row" id="worksRow"></div>
     </div>
   </section>
@@ -118,32 +119,20 @@
     <div class="wrap">
       <div class="band-head">
         <p class="eyebrow rv">How it works</p>
-        <h2 id="how-h" class="headline rv" style="--d:40ms">Three steps. Then it runs on its own.</h2>
+        <h2 id="how-h" class="headline rv" style="--d:40ms">Set up once.<br>Then forget it.</h2>
       </div>
       <ol class="steps" style="list-style:none;margin:0;padding:0">
         <li class="step g2-xl rv">
-          <span class="step-n">1</span>
-          <h3 class="title">Claim your address</h3>
-          <p class="body2">Pick a name. That address is yours, and only you can read what arrives there.</p>
-          <div class="art">
-            <div class="mini g2-md"><svg class="icon" aria-hidden="true" style="color:var(--accent)"><use href="#i-mail"/></svg><span class="grow"><b>alex</b>@subbox.mail</span><span class="pill-ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Yours</span></div>
-          </div>
+          <div class="well g2-lg"><div class="mini g2-md"><svg class="icon" aria-hidden="true" style="color:var(--accent)"><use href="#i-mail"/></svg><span class="grow"><b>alex</b>@subbox.mail</span><span class="pill-ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Yours</span></div></div>
+          <div class="step-txt"><span class="step-n">1</span><h3 class="title">Claim your address</h3><p class="body2">Pick a name. That address is yours, and only you can read what arrives there.</p></div>
         </li>
         <li class="step g2-xl rv" style="--d:60ms">
-          <span class="step-n">2</span>
-          <h3 class="title">Forward the mail you choose</h3>
-          <p class="body2">Add one forwarding rule in Gmail, Outlook or iCloud. We walk you through it, screen by screen.</p>
-          <div class="art flow" aria-hidden="true">
-            <span class="mailtile g2-sm"><svg class="icon"><use href="#i-mail"/></svg></span>
-            <span class="line"></span>
-            <span class="mark" style="width:44px;height:44px"><svg class="icon"><use href="#i-box"/></svg></span>
-          </div>
+          <div class="well g2-lg" aria-hidden="true"><div class="flow"><span class="mailtile g2-sm"><svg class="icon"><use href="#i-mail"/></svg></span><span class="line"></span><span class="mark" style="width:44px;height:44px"><svg class="icon"><use href="#i-box"/></svg></span></div></div>
+          <div class="step-txt"><span class="step-n">2</span><h3 class="title">Forward the mail you choose</h3><p class="body2">Add one forwarding rule in Gmail, Outlook or iCloud. We walk you through it, screen by screen.</p></div>
         </li>
         <li class="step g2-xl rv" style="--d:120ms">
-          <span class="step-n">3</span>
-          <h3 class="title">Copy the code</h3>
-          <p class="body2">When a code arrives, it is the first thing you see. One tap copies it.</p>
-          <div class="art"><div class="mini g2-md"><span data-logo="netflix" data-size="32"></span><span class="grow big-code" style="font-size:1.5rem">482 913</span><button class="btn btn-soft btn-sm" type="button" data-copy="482913"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div></div>
+          <div class="well g2-lg"><div class="mini g2-md"><span data-logo="netflix" data-size="32"></span><span class="grow big-code" style="font-size:1.5rem">482 913</span><button class="btn btn-soft btn-sm" type="button" data-copy="482913" data-msg="Code copied"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div></div>
+          <div class="step-txt"><span class="step-n">3</span><h3 class="title">Copy the code</h3><p class="body2">When a code arrives, it is the first thing you see. One tap copies it.</p></div>
         </li>
       </ol>
     </div>
@@ -161,8 +150,8 @@
         <article class="card c-3 g2-xl rv" data-spot>
           <h3 class="title">Codes first, with a countdown</h3>
           <p class="body2">The newest code sits on top, with the time it has left. When it runs out, it says so.</p>
-          <div class="art" style="display:flex;justify-content:center">
-            <div class="mini g2-lg" style="width:100%;max-width:360px;flex-direction:column;align-items:stretch;gap:14px;padding:20px">
+          <div class="well g2-lg">
+            <div class="mini g2-lg code-card">
               <div style="display:flex;align-items:center;gap:10px"><span data-logo="spotify" data-size="28"></span><b>Spotify</b><span class="muted" style="margin-left:auto;font-size:var(--t-footnote)">2 min ago</span></div>
               <div class="big-code" style="text-align:center" id="bentoCode">57 21 08</div>
               <div class="tint-line tint-spotify g2-sm" style="margin:0"><span id="bentoLeft">4:12</span><span class="bar"><i id="bentoBar"></i></span></div>
@@ -172,7 +161,7 @@
         <article class="card c-3 g2-xl rv" style="--d:60ms" data-spot>
           <h3 class="title">Every login, one pass each</h3>
           <p class="body2">Shared accounts keep their email and password in one place, hidden until you ask.</p>
-          <div class="art">
+          <div class="well g2-lg">
             <div class="passes" id="passes">
               <div class="p" style="background:linear-gradient(160deg,#4A1DBF,#12032F)"><div class="p-top"><span data-logo="hbomax" data-size="28"></span>HBO Max</div></div>
               <div class="p" style="background:linear-gradient(160deg,#0B2A8F,#040B2F)"><div class="p-top"><span data-logo="disney" data-size="28"></span>Disney+</div></div>
@@ -186,7 +175,7 @@
         <article class="card c-2 g2-xl rv" data-spot>
           <h3 class="title">A colour for every service</h3>
           <p class="body2">Each service keeps its own colour, so you know where you are at a glance.</p>
-          <div class="art">
+          <div class="well g2-lg col">
             <div class="tiles" id="tiles" role="group" aria-label="Pick a service colour"></div>
             <div class="tint-line g2-sm" id="tintLine"><span id="tintName">Netflix</span><span class="bar"><i></i></span></div>
           </div>
@@ -194,32 +183,34 @@
         <article class="card c-2 wine g2-xl rv" style="--d:60ms" data-spot>
           <h3 class="title">New subscription in five minutes</h3>
           <p class="body2">Ask for a new account in the app. We set it up and send the login to your box.</p>
-          <div class="art" style="display:flex;justify-content:center">
+          <div class="art ring-art">
             <div class="setup-ring" id="ring"><svg viewBox="0 0 148 148" aria-hidden="true"><circle class="track" cx="74" cy="74" r="64"/><circle class="bar" cx="74" cy="74" r="64"/></svg><div class="lbl"><b>5:00</b><span>minutes</span></div></div>
           </div>
         </article>
         <article class="card c-2 g2-xl rv" style="--d:120ms" data-spot>
           <h3 class="title">Light and dark</h3>
           <p class="body2">Follows your device, day and night. Try it.</p>
-          <div class="art mode-demo" role="group" aria-label="Try light or dark"><button type="button" class="l g2-md" data-theme-try="light" aria-pressed="false"><i></i>Light</button><button type="button" class="d g2-md" data-theme-try="dark" aria-pressed="false"><i></i>Dark</button></div>
+          <div class="well g2-lg"><div class="mode-demo" role="group" aria-label="Try light or dark"><button type="button" class="l g2-md" data-theme-try="light" aria-pressed="false"><span class="mm"><i></i><i></i><i></i></span>Light</button><button type="button" class="d g2-md" data-theme-try="dark" aria-pressed="false"><span class="mm"><i></i><i></i><i></i></span>Dark</button></div></div>
         </article>
-        <article class="card c-6 g2-xl rv" data-spot style="flex-direction:row;align-items:center;gap:32px;flex-wrap:wrap">
-          <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:10px">
-            <h3 class="title">On your phone and your computer</h3>
-            <p class="body2">Subbox runs in the browser, so it works on the laptop you're signing in on and the phone next to it.</p>
+        <article class="card c-6 g2-xl rv confirm-card" data-spot>
+          <div class="cc-txt">
+            <h3 class="title">Confirm sign-ups in one tap</h3>
+            <p class="body2">"Confirm your email" messages show up as one button. No digging through your inbox, no opening links in the wrong browser.</p>
           </div>
-          <div class="browsers"><span>Safari</span><span>Chrome</span><span>Edge</span><span>Firefox</span></div>
+          <div class="well g2-lg">
+            <div class="mini g2-md cc-row"><span data-logo="disney" data-size="40"></span><span class="grow"><b>Disney+</b><br><span class="muted" id="ccSub">Confirm your email address</span></span><button class="btn btn-accent btn-sm" type="button" id="ccBtn">Confirm</button></div>
+          </div>
         </article>
       </div>
     </div>
   </section>
 
   <!-- Privacy -->
-  <section class="band privacy" id="privacy" aria-labelledby="priv-h">
-    <div class="wrap">
+  <section class="band band-inset" id="privacy" aria-labelledby="priv-h">
+    <div class="wrap privacy g2-xl">
       <div class="band-head">
         <p class="eyebrow rv">Privacy</p>
-        <h2 id="priv-h" class="headline rv" style="--d:40ms">Only what you forward. Nothing else.</h2>
+        <h2 id="priv-h" class="headline rv" style="--d:40ms">Only what you forward.<br>Nothing else.</h2>
         <p class="lede rv" style="--d:80ms">Subbox never connects to your inbox. It only sees the mail your own forwarding rule sends to it.</p>
       </div>
       <div class="facts">
@@ -278,7 +269,7 @@
       <div><h4>Legal</h4><ul><li><a href="#" data-todo>Privacy policy</a></li><li><a href="#" data-todo>Terms</a></li><li><a href="#" data-todo>Cookies</a></li></ul></div>
     </div>
     <div class="foot-base fine">
-      <p>Netflix, Spotify, Disney+, Videoland, HBO Max, Prime Video and Apple TV are trademarks of their owners. Subbox is not affiliated with them.</p>
+      <p>© 2026 Subbox. Netflix, Spotify, Disney+, Videoland, HBO Max, Prime Video and Apple TV are trademarks of their owners. Subbox is not affiliated with them.</p>
       <div class="seg" id="themeSeg" role="group" aria-label="Appearance">
         <button type="button" data-theme="auto" aria-pressed="true">Auto</button><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button>
       </div>

@@ -27,6 +27,7 @@
         $$(".addr-out").forEach((el) => (el.innerHTML = addr.replace("@", "<wbr>@")));
         if (focus) { const h = $(`[data-step="${n}"] h1`); h.tabIndex = -1; h.focus({ preventScroll: true }); }
         if (n === 4) waitForMail();
+        preview(n);
       };
       if (push) window.__vt(swap); else swap();
       if (push) history.pushState({ n }, "", `?step=${n}${addr ? "&name=" + encodeURIComponent(addr.split("@")[0]) : ""}`);
@@ -34,6 +35,19 @@
     }
     addEventListener("popstate", (e) => show(e.state?.n || 1, { push: false }));
     document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b && !b.disabled) show(b.dataset.go); });
+
+    /* Live address pass beside the form (large screens) */
+    const apName = $("#apName"), apTag = $("#apTag");
+    let doneTo = 0;
+    function preview(n) {
+      if (n !== undefined) doneTo = Math.max(doneTo, n - 1, n === 5 ? 4 : 0);
+      if (!apName) return;
+      const local = addr ? addr.split("@")[0] : name.value.trim().toLowerCase();
+      if (apName.textContent !== (local || "yourname")) { apName.textContent = local || "yourname"; apName.classList.toggle("ph", !local); }
+      apTag.textContent = addr ? "Reserved" : "Not reserved yet"; apTag.classList.toggle("on", !!addr);
+      $$("#apSteps li").forEach((li) => li.classList.toggle("done", +li.dataset.s <= doneTo));
+    }
+    window.__preview = preview;
 
     /* Step 1: live availability */
     let t;
@@ -56,7 +70,8 @@
       if (r.state === "ok" || r.state === "taken") { paint({ state: "checking" }); t = setTimeout(() => paint(r), calm ? 0 : 380); } /* API: GET /addresses/{name} */
       else paint(r);
     }
-    name.addEventListener("input", () => { name.value = name.value.toLowerCase().replace(/\s+/g, ""); run(); });
+    name.addEventListener("input", () => { name.value = name.value.toLowerCase().replace(/\s+/g, ""); if (addr && step1Active()) addr = ""; run(); preview(); });
+    const step1Active = () => !$('[data-step="1"]').hidden;
     msg.addEventListener("click", (e) => { const b = e.target.closest("[data-sugg]"); if (b) { name.value = b.dataset.sugg; run(); name.focus(); } });
     $("#f1").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -127,6 +142,7 @@
       clearTimeout(waitT);
       if (!arrived.hidden) return;
       const got = () => {
+        doneTo = 4; preview();
         arrived.hidden = false; arrived.classList.add("msg-in");
         pulse.classList.add("got"); $("svg", pulse).outerHTML = CHECK;
         $("#s4h").textContent = "Your first email is in";
@@ -139,7 +155,7 @@
 
     /* Entry */
     const pre = (Q.get("name") || "").toLowerCase();
-    if (pre) { name.value = pre; const r = check(pre); if (r.state === "ok") addr = `${r.name}@${DOMAIN}`; }
+    if (pre) { name.value = pre; const r = check(pre); if (r.state === "ok" && (+Q.get("step") || 1) > 1) addr = `${r.name}@${DOMAIN}`; }
     run();
     const startAt = +Q.get("step") || 1;
     if (startAt > 1 && !addr) { addr = "alex.home@" + DOMAIN; }   /* direct links to a later step (reviews) get a sample address */
