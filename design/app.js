@@ -30,6 +30,18 @@ const SERVICES = [
   { name: "FreshCrate", mono: "F", tone: "sage", price: 0, when: "Free trial ends 11 Dec", trial: true, color: "var(--wine-200)" },
 ];
 
+const STREAMERS = [
+  { n: "Streamly", m: "S", t: "rose" }, { n: "Cinevo", m: "C", t: "slate" }, { n: "Melodia", m: "M", t: "plum" },
+  { n: "Kidstream", m: "K", t: "sage" }, { n: "Arena TV", m: "A", t: "sand" }, { n: "Other", m: "+", t: "clay" },
+];
+const REASONS = [
+  "I can't sign in anymore", "The login code never arrives", "Account locked or suspended",
+  "Payment failed or plan ended", "Too many devices or users", "Wrong country or region", "Something else",
+];
+const FILLED = STATE === "filled";
+const SETUP = { total: 300, left: STATE === "ready" ? 0 : 252 };
+const STEPS = ["Request received", "Creating your new account", "Routing it to your box", "Testing sign-in"];
+
 /* ---------- Icons (one set: 24px grid, 1.75 stroke, round caps) ---------- */
 const I = {
   inbox: '<path d="M3.5 13.5 6 5.5h12l2.5 8V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 13.5H8l1.2 2.2h5.6l1.2-2.2h4.5"/>',
@@ -48,6 +60,9 @@ const I = {
   box: '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/>',
   sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   down: '<path d="m6 9.5 6 6 6-6"/>',
+  support: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5M14.5 14.5 18 18M18 6l-3.5 3.5M9.5 14.5 6 18"/>',
+  tv: '<rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="m9 3 3 3 3-3M12 10v4M10 12h4"/>',
+  chat: '<path d="M5 18.5V7.5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/>',
 };
 const ic = (n, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const mono = (m, t) => `<span class="mono m-${t}" aria-hidden="true">${m}</span>`;
@@ -181,6 +196,67 @@ function addressBody() {
     </div>`;
 }
 
+function supportBody() {
+  return `<section class="req-card">
+      <span class="req-icon">${ic("tv")}</span>
+      <h2 class="title2">New streaming account</h2>
+      <p class="subhead">Account not working? We set up a fresh one and route it to <b style="color:var(--label)">${ADDRESS}</b>. Ready in about 5 minutes.</p>
+      <a class="btn btn-strong btn-block" href="${link("request")}" id="startRequest">Request new account</a>
+    </section>
+    <section aria-labelledby="reqs">
+      <h2 class="section-label" id="reqs">Your requests</h2>
+      <div class="group">
+        <a class="row row-link ${P === "web" && S === "setup" && STATE !== "ready" ? "is-selected" : ""}" href="${link("setup")}">${mono("M", "plum")}<div class="row-main"><div class="row-title">Melodia</div><div class="row-sub">Setting up</div></div><div class="row-end"><span class="tag tag-warn">4:12 left</span></div>${ic("chev", "chev")}</a>
+        <a class="row row-link ${P === "web" && STATE === "ready" ? "is-selected" : ""}" href="${link("setup")}&state=ready">${mono("S", "rose")}<div class="row-main"><div class="row-title">Streamly</div><div class="row-sub">New account ready</div></div><div class="row-end"><span class="tag tag-ok">${ic("check")}Ready</span></div>${ic("chev", "chev")}</a>
+      </div>
+    </section>
+    <section aria-labelledby="more">
+      <h2 class="section-label" id="more">More help</h2>
+      <div class="group">
+        <a class="row row-link ${P === "web" && S === "address" ? "is-selected" : ""}" href="${link("address")}"><span class="req-mini">${ic("at")}</span><div class="row-main"><div class="row-title">Forwarding and your address</div><div class="row-sub">${ADDRESS}</div></div>${ic("chev", "chev")}</a>
+        <a class="row row-link" href="#"><span class="req-mini">${ic("chat")}</span><div class="row-main"><div class="row-title">Contact us</div><div class="row-sub">We reply within a few hours</div></div>${ic("chev", "chev")}</a>
+      </div>
+    </section>`;
+}
+
+function requestBody() {
+  return `<div class="req-head"><h1 class="title2">New streaming account</h1><p class="subhead">Two quick questions. We handle the rest.</p></div>
+    <section aria-labelledby="q1">
+      <h2 class="section-label" id="q1">Which service?</h2>
+      <div class="svc-grid" data-pick="svc">${STREAMERS.map((x, i) => `<button class="svc" aria-pressed="${FILLED && i === 0}">${mono(x.m, x.t)}<span>${x.n}</span></button>`).join("")}</div>
+    </section>
+    <section aria-labelledby="q2">
+      <h2 class="section-label" id="q2">What went wrong?</h2>
+      <div class="group" role="radiogroup" aria-labelledby="q2" data-pick="reason">${REASONS.map((r, i) => `<button class="row radio-row" role="radio" aria-checked="${FILLED && i === 1}"><span class="radio" aria-hidden="true"></span><span class="row-main" style="font-size:var(--t-callout)">${r}</span></button>`).join("")}</div>
+    </section>
+    <section aria-labelledby="q3">
+      <h2 class="section-label" id="q3">Anything else? <span class="footnote">Optional</span></h2>
+      <textarea class="field" aria-labelledby="q3" placeholder="For example: it says my email is already in use"></textarea>
+    </section>
+    <div class="send-bar">
+      <button class="btn btn-accent btn-block" id="send" ${FILLED ? "" : "disabled"}>Send request</button>
+      <p class="footnote">The new account will arrive at ${ADDRESS}</p>
+    </div>`;
+}
+
+function setupBody() {
+  const ready = SETUP.left <= 0, svc = STATE === "ready" ? ["Streamly", "S", "rose"] : ["Melodia", "M", "plum"];
+  const C = 2 * Math.PI * 86;
+  return `<section class="hero setup-hero" aria-label="Setup progress">
+      <div class="hero-from">${mono(svc[1], svc[2])} ${svc[0]} · New account</div>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="ring-track" cx="100" cy="100" r="86"/><circle class="ring-live" id="ringLive" cx="100" cy="100" r="86" stroke-dasharray="${C}" stroke-dashoffset="${C * (SETUP.left / SETUP.total)}"/></svg>
+        <div class="ring-text"><strong id="setupLeft" class="${ready ? "is-ready" : ""}">${ready ? "Ready" : mmss(SETUP.left)}</strong><span id="setupLabel">${ready ? "All set" : "until it's ready"}</span></div>
+      </div>
+      <p class="hero-meta" style="max-width:30ch">Routing your new ${svc[0]} account to ${ADDRESS}</p>
+    </section>
+    <div class="group" id="steps" aria-live="polite" style="order:${P === "web" ? 0 : 2}">${STEPS.map((t) => `<div class="row step-row"><span class="st"></span><span class="row-main row-title" style="font-weight:500">${t}</span></div>`).join("")}</div>
+    <div class="login-box">
+      <button class="btn btn-strong btn-block" id="reqLogin" ${ready ? "" : "disabled"}>Request login</button>
+      <p class="footnote" id="loginNote">${ready ? "Your sign-in code arrives in your Inbox." : "Available when setup is done. You can close the app; we'll notify you."}</p>
+    </div>`;
+}
+
 function emptyBody() {
   return `<div class="empty">
       <div class="ring">${ic("inbox")}</div>
@@ -191,21 +267,26 @@ function emptyBody() {
 }
 
 /* ---------- Navigation ---------- */
-const TABS = [["inbox", "Inbox", "inbox"], ["services", "Services", "services"], ["address", "Address", "at"]];
-const tabOf = (s) => (s === "detail" || s === "empty" ? "inbox" : s);
+const TABS = [["inbox", "Inbox", "inbox"], ["services", "Services", "services"], ["support", "Support", "support"]];
+const tabOf = (s) => (s === "detail" || s === "empty" ? "inbox" : ["request", "setup", "address", "support"].includes(s) ? "support" : s);
 function link(s) { const q = new URLSearchParams(location.search); q.set("s", s); q.delete("state"); return "?" + q.toString(); }
 
 const statusBar = (onHero) => P === "android"
   ? `<div class="status ${onHero ? "on-hero" : ""}"><span>9:41</span><span class="sig"><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V0h-2z"/></svg><svg viewBox="0 0 24 12"><rect x="0" y="1" width="20" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="3" width="13" height="6" rx="1"/></svg></span></div>`
   : `<div class="status ${onHero ? "on-hero" : ""}"><span>9:41</span><span class="sig"><svg viewBox="0 0 18 12"><path d="M1 11h3V8H1zm4.5 0h3V5.5h-3zM10 11h3V3h-3zm4.5 0h3V0h-3z"/></svg><svg viewBox="0 0 26 12"><rect x=".7" y=".7" width="22" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="2.5" y="2.5" width="16" height="7" rx="1.8"/><path d="M24.3 4.2v3.6a1.9 1.9 0 0 0 0-3.6z" opacity=".5"/></svg></span></div>`;
 
-function titleFor(s) { return { inbox: "Inbox", empty: "Inbox", services: "Services", address: "Address", detail: "Cloudnote" }[s]; }
+function titleFor(s) { return { inbox: "Inbox", empty: "Inbox", services: "Services", address: "Address", detail: "Cloudnote", support: "Support", request: "New account", setup: STATE === "ready" ? "Streamly" : "Melodia" }[s]; }
+const PUSHED = ["detail", "request", "setup", "address"];
+const BACK = { detail: ["inbox", "Inbox"], request: ["support", "Cancel"], setup: ["support", "Support"], address: ["support", "Support"] };
 
 function bodyFor(s) {
   if (s === "services") return servicesBody();
   if (s === "address") return addressBody();
   if (s === "detail") return detailBody();
   if (s === "empty") return emptyBody();
+  if (s === "support") return supportBody();
+  if (s === "request") return requestBody();
+  if (s === "setup") return setupBody();
   return "";
 }
 
@@ -215,32 +296,33 @@ function iosShell() {
   if (S === "inbox") {
     return `<div class="phone ios">
       <div class="hero" style="padding-top:0">${statusBar(true)}
-        <div class="hero-top">${addressChip(true)}<span class="avatar" aria-label="Profile">A</span></div>
+        <div class="hero-top">${addressChip(true)}<a class="avatar" aria-label="Profile and address" href="${link("address")}" style="text-decoration:none">A</a></div>
         <h1 class="sr">Inbox</h1>
         ${codeHero("").replace('<section class="hero" aria-label="Newest code">', '<section aria-label="Newest code">').replace(/<\/section>\s*$/, "</section>")}
       </div>
       <div class="page float-card">${needsGroup()}${todayGroup()}</div>
       ${tabs}</div>`;
   }
-  const isDetail = S === "detail";
-  return `<div class="phone ios">${statusBar(false)}
-    ${isDetail ? `<div class="ios-nav"><a class="back" href="${link("inbox")}" style="text-decoration:none">${ic("back")} Inbox</a></div>` : `<div class="ios-title"><h1 class="large-title">${titleFor(S)}</h1><span class="avatar" aria-label="Profile">A</span></div>`}
-    <div class="page" ${isDetail ? 'style="padding-top:12px"' : ""}>${bodyFor(S)}</div>
-    ${tabs}</div>`;
+  const pushed = PUSHED.includes(S), b = BACK[S];
+  const nav = !pushed ? `<div class="ios-title"><h1 class="large-title">${titleFor(S)}</h1><a class="avatar" aria-label="Profile and address" href="${link("address")}" style="text-decoration:none">A</a></div>`
+    : `<div class="ios-nav"><a class="back" href="${link(b[0])}" style="text-decoration:none">${S === "request" ? "" : ic("back")} ${b[1]}</a>${S === "address" ? '<span class="headline" style="position:absolute;left:50%;transform:translateX(-50%)">Address</span>' : ""}</div>`;
+  return `<div class="phone ios ${S === "request" ? "no-tabs" : ""}">${statusBar(false)}${nav}
+    <div class="page" ${pushed ? 'style="padding-top:12px"' : ""}>${bodyFor(S)}</div>
+    ${S === "request" ? '<div class="home-ind"></div>' : tabs}</div>`;
 }
 
 function androidShell() {
   const nav = `<nav class="navbar-android" aria-label="Navigation">${TABS.map(([k, l, i]) => `<button onclick="location.href='${link(k)}'" ${tabOf(S) === k ? 'aria-current="page"' : ""}><span class="pill">${ic(i)}</span>${l}</button>`).join("")}</nav><div class="gesture"></div>`;
-  const isDetail = S === "detail";
+  const isDetail = PUSHED.includes(S);
   const bar = isDetail
-    ? `<div class="appbar"><a class="back" href="${link("inbox")}" aria-label="Back" style="color:inherit">${ic("arrowBack")}</a><h1>${titleFor(S)}</h1><button class="icon-btn" aria-label="More">${ic("sliders")}</button></div>`
+    ? `<div class="appbar"><a class="back" href="${link(BACK[S][0])}" aria-label="Back" style="color:inherit">${ic("arrowBack")}</a><h1>${titleFor(S)}</h1></div>`
     : `<div class="appbar"><h1>${titleFor(S)}</h1><button class="icon-btn" aria-label="Search">${ic("search")}</button><span class="avatar" aria-label="Profile" style="margin-right:8px">A</span></div>`;
   let body;
   if (S === "inbox") {
     body = `<div style="padding:0 16px 14px">${addressChip(false)}</div>${codeHero(`<div class="hero-top"></div>`)}
       <div class="page float-card" style="margin-top:24px">${needsGroup()}${todayGroup()}</div>`;
   } else body = `<div class="page" style="padding-top:${isDetail ? 16 : 4}px">${bodyFor(S)}</div>`;
-  return `<div class="phone android">${statusBar(false)}${bar}${body}${nav}</div>`;
+  return `<div class="phone android ${S === "request" ? "no-tabs" : ""}">${statusBar(false)}${bar}${body}${S === "request" ? '<div class="gesture"></div>' : nav}</div>`;
 }
 
 function webShell() {
@@ -260,6 +342,9 @@ function webShell() {
       <div class="group"><button class="row row-link"><span style="color:var(--label-2);display:grid">${ic("mail")}</span><span class="row-main row-title" style="font-weight:500">Show original email</span>${ic("chev", "chev")}</button></div>`;
   } else if (S === "empty") {
     list = `<div class="listcol-head"><h1 class="title2">Inbox</h1></div>`; detail = emptyBody();
+  } else if (tabOf(S) === "support") {
+    list = `<div class="listcol-head"><h1 class="title2">Support</h1></div>${supportBody()}`;
+    detail = S === "setup" ? setupBody() : S === "address" ? addressBody() : requestBody();
   } else {
     list = `<div class="listcol-head"><h1 class="title2">${titleFor(S)}</h1></div>${bodyFor(S)}`;
     detail = S === "services"
@@ -272,7 +357,7 @@ function webShell() {
     <aside class="side">
       <div class="brand"><span class="brand-mark">${ic("box")}</span>Subbox</div>
       <div class="webm-chip">${addressChip(false)}</div>
-      <div class="side-addr"><p class="footnote">Your address</p><p class="a">${ADDRESS}</p><button class="btn btn-soft" style="width:100%" data-copy="${ADDRESS}" data-msg="Address copied" data-done="Copied">${ic("copy")} Copy address</button></div>
+      <div class="side-addr"><p class="footnote">Your address</p><p class="a">${ADDRESS}</p><button class="btn btn-soft" style="width:100%" data-copy="${ADDRESS}" data-msg="Address copied" data-done="Copied">${ic("copy")} Copy address</button><a class="footnote" href="${link("address")}" style="display:block;text-align:center;margin-top:8px;color:var(--accent);font-weight:600;text-decoration:none">Set up forwarding</a></div>
       <nav class="side-nav" aria-label="Main">${nav}</nav>
       <div class="side-foot"><span class="avatar">A</span><div><div style="font-weight:600">${ME.name}</div><div class="footnote">5 services</div></div></div>
     </aside>
@@ -308,6 +393,49 @@ document.addEventListener("click", (e) => {
     setTimeout(() => { f.removeAttribute("aria-busy"); f.classList.add("is-done"); f.innerHTML = ic("check") + "Confirmed"; toast("Email confirmed"); }, 700);
   }
 });
+
+/* Questionnaire: single choice per group; Send enabled when service + reason picked. */
+document.addEventListener("click", (e) => {
+  const opt = e.target.closest("[data-pick] > button");
+  if (opt) {
+    const grp = opt.parentElement, attr = grp.dataset.pick === "reason" ? "aria-checked" : "aria-pressed";
+    grp.querySelectorAll(":scope > button").forEach((b) => b.setAttribute(attr, String(b === opt)));
+    const ok = document.querySelector('[data-pick="svc"] [aria-pressed="true"]') && document.querySelector('[data-pick="reason"] [aria-checked="true"]');
+    document.getElementById("send").disabled = !ok;
+  }
+  if (e.target.closest("#send")) {
+    const b = e.target.closest("#send"); b.disabled = true; b.textContent = "Sending…";
+    setTimeout(() => (location.href = link("setup")), 600);
+  }
+  if (e.target.closest("#reqLogin")) {
+    toast("Login requested");
+    setTimeout(() => (location.href = link("inbox")), 900);
+  }
+});
+
+/* Setup window: ring drains over 5 minutes; steps advance; Request login unlocks at 0. */
+(function setupTick() {
+  const ring = document.getElementById("ringLive");
+  if (!ring) return;
+  const C = 2 * Math.PI * 86, rows = document.querySelectorAll("#steps .step-row");
+  const draw = () => {
+    const e = SETUP.total - SETUP.left, ready = SETUP.left <= 0;
+    ring.style.strokeDashoffset = C * (SETUP.left / SETUP.total);
+    const cur = ready ? 4 : e < 120 ? 1 : e < 270 ? 2 : 3;
+    rows.forEach((r, i) => {
+      const st = r.querySelector(".st");
+      st.className = "st " + (i < cur ? "done" : i === cur ? "active" : "wait");
+      st.innerHTML = i < cur ? ic("check") : "";
+      r.querySelector(".row-title").style.color = i > cur ? "var(--label-2)" : "";
+    });
+    const sl = document.getElementById("setupLeft"); sl.textContent = ready ? "Ready" : mmss(SETUP.left); sl.classList.toggle("is-ready", ready);
+    document.getElementById("setupLabel").textContent = ready ? "All set" : "until it's ready";
+    const b = document.getElementById("reqLogin"); b.disabled = !ready;
+    document.getElementById("loginNote").textContent = ready ? "Your sign-in code arrives in your Inbox." : "Available when setup is done. You can close the app; we'll notify you.";
+  };
+  draw();
+  if (!Q.has("still")) setInterval(() => { if (SETUP.left > 0) { SETUP.left--; draw(); } }, 1000);
+})();
 
 /* Live expiry: the curve drains and the dot travels toward the start. */
 (function tick() {

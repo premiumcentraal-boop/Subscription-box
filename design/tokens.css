@@ -39,6 +39,9 @@
   --hero: radial-gradient(120% 80% at 85% 0%, #F2A3B3 0%, transparent 55%),
           linear-gradient(180deg, var(--wine-700) 0%, var(--wine-500) 52%, #E5899B 82%, #F6D6DC 100%);
 
+  /* Timer surface: same wine, no blush end, so white text holds ≥5.8:1 throughout */
+  --hero-solid: radial-gradient(110% 70% at 85% 0%, #E5899B 0%, transparent 60%), linear-gradient(180deg, var(--wine-700) 0%, var(--wine-500) 100%);
+
   /* ---- Type (Apple text styles, rem so user text size scales) ---- */
   --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --t-display:  3.5rem;    /* 56 — the code, tabular */
@@ -92,6 +95,7 @@
   --glass: rgba(30,20,22,.72);
   --hero: radial-gradient(120% 80% at 85% 0%, #B8324F 0%, transparent 55%),
           linear-gradient(180deg, #5C0F24 0%, #6E1229 50%, #3A1520 85%, #1E1416 100%);
+  --hero-solid: radial-gradient(110% 70% at 85% 0%, #B8324F 0%, transparent 60%), linear-gradient(180deg, #5C0F24 0%, #6E1229 100%);
 }
 
 @media (prefers-contrast: more) {
