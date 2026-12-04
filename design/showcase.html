@@ -60,9 +60,19 @@ p{margin:0}.lede{color:var(--ink2);max-width:62ch;margin-top:12px;font-size:17px
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;margin-top:28px}
 figure.state{margin:0}
 .crop{aspect-ratio:390/430;border-radius:24px;overflow:hidden;position:relative;box-shadow:var(--shadow);background:var(--card)}
-.crop iframe{position:absolute;top:0;left:0;width:390px;height:430px;border:0;transform-origin:0 0}
+.crop iframe,.mini iframe{position:absolute;top:0;left:0;width:390px;height:430px;border:0;transform-origin:0 0}
 .state figcaption{margin-top:10px;font-size:15px;font-weight:600}
 .state figcaption span{display:block;font-weight:400;color:var(--ink2);font-size:14px}
+/* support journey */
+.journey-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:28px;counter-reset:st}
+.mini{margin:0}
+.mini .ph{aspect-ratio:390/844;border-radius:34px;overflow:hidden;position:relative;background:var(--card);box-shadow:0 0 0 6px #17100F,0 0 0 7px #3A2E30,var(--shadow)}
+.mini iframe{position:absolute;top:0;left:0;width:390px;height:844px;border:0;transform-origin:0 0}
+.mini figcaption{margin-top:16px;font-size:15px;font-weight:600;counter-increment:st}
+.mini figcaption::before{content:counter(st);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--wine);color:light-dark(#fff,#1F0A10);font-size:12px;margin-right:8px;vertical-align:1px}
+.mini figcaption span{display:block;font-weight:400;color:var(--ink2);font-size:14px;margin-top:4px}
+@media(max-width:900px){.steps4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* services */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:28px}
 .tile{all:unset;box-sizing:border-box;cursor:pointer;border-radius:22px;padding:18px;min-height:150px;display:flex;flex-direction:column;gap:6px;color:var(--on);background:var(--hero);box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .25s cubic-bezier(.23,1,.32,1)}
@@ -108,12 +118,21 @@ footer{color:var(--ink2);font-size:14px;border-top:1px solid var(--line)}
 </div></section>
 
 <section class="band"><div class="wrap">
+  <div class="journey-head">
+    <div><h2>Support gets you a working account in 5 minutes.</h2>
+    <p class="lede">Start a new subscription or replace one that stopped working. Pick the service and a plan (or what went wrong), send, and we set it up and route it to your box. When it's ready, Request login sends the sign-in code to Home. Every step below is live.</p></div>
+    <div class="seg" role="group" aria-label="Support journey" id="jr"><button aria-pressed="true" data-j="new">New subscription</button><button aria-pressed="false" data-j="fix">Replace an account</button></div>
+  </div>
+  <div class="steps4" id="journey"></div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
   <h2>Each service has its own colour.</h2>
   <p class="lede">Your subscriptions show as app-style tiles. Open one and the page takes on that service's colour, from its Wallet-style card to the copy buttons. Tap a card to open that login in the live app above.</p>
   <div class="tiles" id="tiles"></div>
 </div></section>
 
-<section class="band webband" style="background:var(--card)"><div class="wrap">
+<section class="band webband"><div class="wrap">
   <h2>On the desktop, list and detail side by side.</h2>
   <p class="lede">The same app in a browser: your address in the sidebar, the list in the middle, the selected item on the right. Click a service to see its login.</p>
   <div class="dev-wrap" id="deskWrap"><div class="dev web" id="desk"><div class="bar"><i></i><i></i><i></i><em>app.subbox.mail/services</em></div><iframe title="Subbox on the web, live" src="app.html?p=web&s=services"></iframe></div></div>
@@ -135,14 +154,19 @@ const SCREENS = [
   ["services", "Services", "Five subscriptions, €69.95 a month, sorted by next payment. Tap one to see its login."],
   ["account&svc=netflix", "Netflix login", "Copy the email or password. The eye asks for Face ID, then the password decodes."],
   ["account&svc=spotify", "Spotify login", "Same screen, Spotify's colour. Every service gets its own."],
-  ["support", "Support", "Start a new streaming account when one stops working."],
-  ["request", "New account form", "Pick a service and what went wrong. Send unlocks when both are chosen."],
-  ["setup", "5-minute setup", "We set up and route the new account. Steps tick off as the timer runs."],
+  ["support", "Support", "Start a new subscription, or replace an account that stopped working."],
+  ["request&kind=new", "New subscription", "Pick a service, then a plan with its monthly price. Send starts the setup."],
+  ["request", "Replace an account", "Pick a service and what went wrong. Send unlocks when both are chosen."],
+  ["setup&svc=hbomax&kind=new", "5-minute setup", "We create the account and route it to your box. Steps tick off as the timer runs."],
   ["setup&state=ready", "Ready to sign in", "Request login sends a sign-in code to your Home screen."],
   ["address", "Your address", "Copy your address and follow three steps to forward Gmail, Outlook or iCloud."],
   ["empty", "First run", "What a new box looks like before anything arrives."],
 ];
 const STATES = [["code", "Sign-in code", "Copy at the thumb"], ["expiring", "Last minute", "Bar turns amber"], ["expired", "Expired", "Says what to do next"], ["confirm", "Confirmation link", "One tap confirms"], ["login", "New login ready", "Turns into a code"], ["payment", "Payment received", "Amount rolls in"], ["renewal", "Renews tomorrow", "Review the plan"], ["clear", "All caught up", "Copy your address"]];
+const JOURNEY = {
+  new: [["support", "Support", "Two ways in: a new subscription or a replacement."], ["request&kind=new&state=filled", "Service and plan", "Netflix Standard, €15.99 a month. Try another service."], ["setup&svc=netflix&kind=new", "5-minute setup", "Created, routed to your box, sign-in tested."], ["setup&svc=netflix&kind=new&state=ready", "Ready", "Request login and the code lands on Home."]],
+  fix: [["support", "Support", "Tap Replace a broken account."], ["request&state=filled", "What went wrong", "Pick the service and the reason. Notes are optional."], ["setup&svc=hbomax", "5-minute setup", "A fresh account, routed to the same address."], ["setup&svc=netflix&state=ready", "Ready", "Request login to get the sign-in code."]],
+};
 const SVC = [["spotify", "Premium Individual", "€13.99"], ["videoland", "Plus", "€11.99"], ["netflix", "Standard", "€15.99"], ["disney", "Standard", "€10.99"], ["hbomax", "Premium", "€16.99"]];
 const st = { p: "ios", t: "light", s: "inbox" };
 const $ = (id) => document.getElementById(id);
@@ -153,6 +177,12 @@ $("screens").innerHTML = SCREENS.map(([s, name, tip], i) => `<li><button data-i=
 $("states").innerHTML = STATES.map(([k, name, sub]) => `<figure class="state"><div class="crop"><iframe loading="lazy" title="${name}" src="app.html?p=ios&s=inbox&card&latest=${k}"></iframe></div><figcaption>${name}<span>${sub}</span></figcaption></figure>`).join("");
 $("tiles").innerHTML = SVC.map(([id, plan, price]) => { const b = BRANDS[id]; return `<button class="tile" data-svc="${id}" style="--hero:${b.hero};--on:${b.on}" aria-label="Open ${b.name} login in the live app">${logo(id, 44)}<b>${b.name}</b><span>${plan} · ${price} / month</span></button>`; }).join("");
 
+function journey(k) {
+  $("journey").innerHTML = JOURNEY[k].map(([s, name, sub]) => `<figure class="mini"><div class="ph"><iframe loading="lazy" title="${name}" src="app.html?p=ios&s=${s}"></iframe></div><figcaption>${name}<span>${sub}</span></figcaption></figure>`).join("");
+  document.querySelectorAll("#jr button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.j === k)));
+  fitCrops();
+}
+$("jr").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) journey(b.dataset.j); });
 function src() { return `app.html?p=${st.p}&s=${st.s}${st.t === "dark" ? "&theme=dark" : ""}`; }
 function load() { live.src = src(); }
 function fitDev() {
@@ -161,7 +191,7 @@ function fitDev() {
   dev.style.transform = `scale(${k})`; wrap.style.height = fh * k + pad + "px";
 }
 function fitDesk() { const d = $("desk"), w = $("deskWrap"), k = Math.min(1, w.clientWidth / d.offsetWidth); d.style.transform = `scale(${k})`; w.style.height = d.offsetHeight * k + "px"; }
-function fitCrops() { document.querySelectorAll(".crop").forEach((c) => { c.firstElementChild.style.transform = `scale(${c.clientWidth / 390})`; }); }
+function fitCrops() { document.querySelectorAll(".crop, .mini .ph").forEach((c) => { c.firstElementChild.style.transform = `scale(${c.clientWidth / 390})`; }); }
 function pick(i, push) {
   st.s = SCREENS[i][0];
   document.querySelectorAll("#screens button").forEach((b) => b.setAttribute("aria-current", String(+b.dataset.i === i)));
@@ -184,7 +214,7 @@ function fromHash() { const i = ids.indexOf(location.hash.slice(1)); if (i >= 0)
 addEventListener("hashchange", fromHash);
 const ro = new ResizeObserver(() => { fitDev(); fitDesk(); fitCrops(); });
 ro.observe(document.body);
-fromHash(); fitDev(); fitDesk(); fitCrops();
+journey("new"); fromHash(); fitDev(); fitDesk(); fitCrops();
 }
 </script>
 </body>

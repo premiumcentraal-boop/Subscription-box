@@ -495,4 +495,12 @@ a.row { color: inherit; text-decoration: none; }
 /* Setup for a service runs on that service's card. */
 .brand-scope .setup-hero { background: var(--b-hero); color: var(--b-on); }
 .theme-dark .logo { box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 4px 12px -4px rgba(0,0,0,.5); }
-.svc .logo b { font-size: calc(var(--sz) * .5); }
+.svc .logo b:not([class]) { font-size: calc(var(--sz) * .5); }
+
+/* Support: two ways in */
+.req-actions { display: flex; flex-direction: column; gap: var(--s2); width: 100%; margin-top: var(--s2); }
+.req-card .req-actions .btn { margin-top: 0; }
+.req-actions .btn-soft { min-height: 50px; font-size: var(--t-callout); white-space: normal; text-align: center; }
+.radio-row .amount { font-size: var(--t-callout); font-weight: var(--w-semibold); font-variant-numeric: tabular-nums; }
+.plan-empty { min-height: 56px; }
+#planSec .radio-row[aria-checked="true"] { background: var(--accent-soft); }

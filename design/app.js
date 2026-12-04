@@ -1,5 +1,5 @@
 /* Subbox — one shared renderer for web, iOS and Android mock-ups.
-   URL: app.html?p=ios|android|web&s=inbox|detail|services|account&svc=<id>|address|empty&theme=dark&state=copied|expiring
+   URL: app.html?p=ios|android|web&s=inbox|detail|services|account&svc=<id>|support|request[&kind=new]|setup[&svc=<id>&kind=new]|address|empty&theme=dark&state=copied|expiring
    Sample data is fictional. */
 
 const Q = new URLSearchParams(location.search);
@@ -42,8 +42,18 @@ const REASONS = [
   "Payment failed or plan ended", "Too many devices or users", "Wrong country or region", "Something else",
 ];
 const FILLED = STATE === "filled";
+const KIND = Q.get("kind") === "new" ? "new" : "fix";
+/* New subscriptions: Netherlands list prices, December 2026 (comparison sites; verify before launch). */
+const PLANS = {
+  netflix: [["Basic", 9.99], ["Standard", 15.99], ["Premium", 20.99]],
+  disney: [["Standard with ads", 6.99], ["Standard", 10.99], ["Premium", 15.99]],
+  hbomax: [["Basic with ads", 5.99], ["Premium", 16.99]],
+  videoland: [["Basic", 6.99], ["Plus", 11.99], ["Premium", 14.99]],
+  spotify: [["Individual", 13.99], ["Duo", 19.99], ["Family", 23.99]],
+};
+const NEWSVC = ["netflix", "disney", "hbomax", "videoland", "spotify", "other"];
 const SETUP = { total: 300, left: STATE === "ready" ? 0 : 252 };
-const STEPS = ["Request received", "Creating your new account", "Routing it to your box", "Testing sign-in"];
+const STEPS = ["Request received", KIND === "new" ? "Creating your subscription" : "Creating your new account", "Routing it to your box", "Testing sign-in"];
 
 /* ---------- Icons (one set: 24px grid, 1.75 stroke, round caps) ---------- */
 const I = {
@@ -290,15 +300,18 @@ function addressBody() {
 function supportBody() {
   return `<section class="req-card">
       <span class="req-icon">${ic("tv")}</span>
-      <h2 class="title2">New streaming account</h2>
-      <p class="subhead">Account not working? We set up a fresh one and route it to <b style="color:var(--label)">${ADDRESS}</b>. Ready in about 5 minutes.</p>
-      <a class="btn btn-strong btn-block" href="${link("request")}" id="startRequest">Request new account</a>
+      <h2 class="title2">Streaming accounts</h2>
+      <p class="subhead">Start a new subscription or replace one that stopped working. We set it up and route it to <b style="color:var(--label)">${ADDRESS}</b>. Ready in about 5 minutes.</p>
+      <div class="req-actions">
+        <a class="btn btn-strong btn-block" href="${link("request")}&kind=new" id="startNew">${ic("plus")} New subscription</a>
+        <a class="btn btn-soft btn-block" href="${link("request")}" id="startRequest">Replace a broken account</a>
+      </div>
     </section>
     <section aria-labelledby="reqs">
       <h2 class="section-label" id="reqs">Your requests</h2>
       <div class="group">
-        <a class="row row-link ${P === "web" && S === "setup" && STATE !== "ready" ? "is-selected" : ""}" href="${link("setup")}">${logo("HBO Max")}<div class="row-main"><div class="row-title">HBO Max</div><div class="row-sub">Setting up</div></div><div class="row-end"><span class="tag tag-warn">4:12 left</span></div>${ic("chev", "chev")}</a>
-        <a class="row row-link ${P === "web" && STATE === "ready" ? "is-selected" : ""}" href="${link("setup")}&state=ready">${logo("Netflix")}<div class="row-main"><div class="row-title">Netflix</div><div class="row-sub">New account ready</div></div><div class="row-end"><span class="tag tag-ok">${ic("check")}Ready</span></div>${ic("chev", "chev")}</a>
+        <a class="row row-link ${P === "web" && S === "setup" && STATE !== "ready" ? "is-selected" : ""}" href="${link("setup")}&svc=hbomax&kind=new">${logo("HBO Max")}<div class="row-main"><div class="row-title">HBO Max</div><div class="row-sub">New subscription</div></div><div class="row-end"><span class="tag tag-warn">4:12 left</span></div>${ic("chev", "chev")}</a>
+        <a class="row row-link ${P === "web" && STATE === "ready" ? "is-selected" : ""}" href="${link("setup")}&state=ready">${logo("Netflix")}<div class="row-main"><div class="row-title">Netflix</div><div class="row-sub">Replacement ready</div></div><div class="row-end"><span class="tag tag-ok">${ic("check")}Ready</span></div>${ic("chev", "chev")}</a>
       </div>
     </section>
     <section aria-labelledby="more">
@@ -310,8 +323,30 @@ function supportBody() {
     </section>`;
 }
 
+function planRows(id, pick) {
+  if (!id) return `<div class="row plan-empty"><span class="row-main footnote">Choose a service first</span></div>`;
+  if (id === "other") return `<div class="row plan-empty"><span class="row-main footnote">Tell us which service and plan below</span></div>`;
+  return PLANS[id].map(([n, pr], i) => `<button class="row radio-row" role="radio" aria-checked="${pick === i}" data-plan="${n}" data-price="${pr}"><span class="radio" aria-hidden="true"></span><span class="row-main" style="font-size:var(--t-callout)">${n}</span><span class="amount">${eur(pr)}</span></button>`).join("");
+}
 function requestBody() {
-  return `<div class="req-head"><h1 class="title2">New streaming account</h1><p class="subhead">Two quick questions. We handle the rest.</p></div>
+  const send = `<div class="send-bar">
+      <button class="btn btn-accent btn-block" id="send" ${FILLED ? "" : "disabled"}>Send request</button>
+      <p class="footnote" id="sendNote">${KIND === "new" && FILLED ? "Netflix Standard · €15.99 / month · " : ""}The new account will arrive at ${ADDRESS}</p>
+    </div>`;
+  if (KIND === "new") return `<div class="req-head"><h1 class="title2">New subscription</h1><p class="subhead">Pick a service and a plan. We create the account and route it to your box.</p></div>
+    <section aria-labelledby="q1">
+      <h2 class="section-label" id="q1">Which service?</h2>
+      <div class="svc-grid" data-pick="svc">${NEWSVC.map((id, i) => { const b = BRANDS[id], n = b ? b.name : "Other"; return `<button class="svc brand-scope" data-svc="${id}" style="${brandVars(id)}" aria-pressed="${FILLED && i === 0}">${logo(b ? id : "Other", 44)}<span>${n}</span></button>`; }).join("")}</div>
+    </section>
+    <section aria-labelledby="q2" id="planSec" ${FILLED ? `class="brand-scope" style="${brandVars("netflix")}"` : ""}>
+      <h2 class="section-label" id="q2">Which plan? <span class="footnote">Per month</span></h2>
+      <div class="group" role="radiogroup" aria-labelledby="q2" data-pick="plan" id="plans">${planRows(FILLED ? "netflix" : "", FILLED ? 1 : -1)}</div>
+    </section>
+    <section aria-labelledby="q3">
+      <h2 class="section-label" id="q3">Anything else? <span class="footnote">Optional</span></h2>
+      <textarea class="field" aria-labelledby="q3" placeholder="For example: add a profile for my partner"></textarea>
+    </section>${send}`;
+  return `<div class="req-head"><h1 class="title2">Replace an account</h1><p class="subhead">Two quick questions. We handle the rest.</p></div>
     <section aria-labelledby="q1">
       <h2 class="section-label" id="q1">Which service?</h2>
       <div class="svc-grid" data-pick="svc">${STREAMERS.map((x, i) => `<button class="svc brand-scope" style="${brandVars(x.n)}" aria-pressed="${FILLED && i === 0}">${logo(x.n, 44)}<span>${x.n}</span></button>`).join("")}</div>
@@ -323,18 +358,14 @@ function requestBody() {
     <section aria-labelledby="q3">
       <h2 class="section-label" id="q3">Anything else? <span class="footnote">Optional</span></h2>
       <textarea class="field" aria-labelledby="q3" placeholder="For example: it says my email is already in use"></textarea>
-    </section>
-    <div class="send-bar">
-      <button class="btn btn-accent btn-block" id="send" ${FILLED ? "" : "disabled"}>Send request</button>
-      <p class="footnote">The new account will arrive at ${ADDRESS}</p>
-    </div>`;
+    </section>${send}`;
 }
 
 function setupBody() {
   const ready = SETUP.left <= 0, svc = [setupSvc()];
   const C = 2 * Math.PI * 86;
   return `<section class="hero setup-hero" aria-label="Setup progress">
-      <div class="hero-from">${logo(svc[0], 26)} ${svc[0]} · New account</div>
+      <div class="hero-from">${logo(svc[0], 26)} ${svc[0]} · ${KIND === "new" ? "New subscription" : "New account"}</div>
       <div class="ring-wrap">
         <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="ring-track" cx="100" cy="100" r="86"/><circle class="ring-live" id="ringLive" cx="100" cy="100" r="86" stroke-dasharray="${C}" stroke-dashoffset="${C * (SETUP.left / SETUP.total)}"/></svg>
         <div class="ring-text"><strong id="setupLeft" class="${ready ? "is-ready" : ""}">${ready ? "Ready" : mmss(SETUP.left)}</strong><span id="setupLabel">${ready ? "All set" : "until it's ready"}</span></div>
@@ -358,7 +389,7 @@ function emptyBody() {
 }
 
 /* Service colour: the account page and a service's setup take on that service's colour. */
-const setupSvc = () => (STATE === "ready" ? "Netflix" : "HBO Max");
+const setupSvc = () => (BRANDS[Q.get("svc")] ? BRANDS[Q.get("svc")].name : STATE === "ready" ? "Netflix" : "HBO Max");
 const scopeName = () => (S === "account" ? ACC.id : S === "setup" ? setupSvc() : "");
 const scopeCls = () => (scopeName() ? "brand-scope brand-wash" : "");
 const scopeVars = () => (scopeName() ? brandVars(scopeName()) : "");
@@ -366,13 +397,13 @@ const scopeVars = () => (scopeName() ? brandVars(scopeName()) : "");
 /* ---------- Navigation ---------- */
 const TABS = [["inbox", "Inbox", "inbox"], ["services", "Services", "services"], ["support", "Support", "support"]];
 const tabOf = (s) => (s === "detail" || s === "empty" ? "inbox" : s === "account" ? "services" : ["request", "setup", "address", "support"].includes(s) ? "support" : s);
-function link(s) { const q = new URLSearchParams(location.search); q.set("s", s); q.delete("state"); q.delete("svc"); return "?" + q.toString(); }
+function link(s) { const q = new URLSearchParams(location.search); q.set("s", s); q.delete("state"); q.delete("svc"); q.delete("kind"); return "?" + q.toString(); }
 
 const statusBar = (onHero) => P === "android"
   ? `<div class="status ${onHero ? "on-hero" : ""}"><span>9:41</span><span class="sig"><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V0h-2z"/></svg><svg viewBox="0 0 24 12"><rect x="0" y="1" width="20" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="3" width="13" height="6" rx="1"/></svg></span></div>`
   : `<div class="status ${onHero ? "on-hero" : ""}"><span>9:41</span><span class="sig"><svg viewBox="0 0 18 12"><path d="M1 11h3V8H1zm4.5 0h3V5.5h-3zM10 11h3V3h-3zm4.5 0h3V0h-3z"/></svg><svg viewBox="0 0 26 12"><rect x=".7" y=".7" width="22" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="2.5" y="2.5" width="16" height="7" rx="1.8"/><path d="M24.3 4.2v3.6a1.9 1.9 0 0 0 0-3.6z" opacity=".5"/></svg></span></div>`;
 
-function titleFor(s) { return { inbox: "Inbox", empty: "Inbox", services: "Services", address: "Address", detail: "Prime Video", account: ACC.name, support: "Support", request: "New account", setup: STATE === "ready" ? "Netflix" : "HBO Max" }[s]; }
+function titleFor(s) { return { inbox: "Inbox", empty: "Inbox", services: "Services", address: "Address", detail: "Prime Video", account: ACC.name, support: "Support", request: KIND === "new" ? "New subscription" : "New account", setup: setupSvc() }[s]; }
 const PUSHED = ["detail", "request", "setup", "address", "account"];
 const BACK = { detail: ["inbox", "Inbox"], request: ["support", "Cancel"], setup: ["support", "Support"], address: ["support", "Support"], account: ["services", "Services"] };
 
@@ -490,15 +521,26 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   const opt = e.target.closest("[data-pick] > button");
   if (opt) {
-    const grp = opt.parentElement, attr = grp.dataset.pick === "reason" ? "aria-checked" : "aria-pressed";
+    const grp = opt.parentElement, attr = grp.dataset.pick === "svc" ? "aria-pressed" : "aria-checked";
     grp.querySelectorAll(":scope > button").forEach((b) => b.setAttribute(attr, String(b === opt)));
-    const ok = document.querySelector('[data-pick="svc"] [aria-pressed="true"]') && document.querySelector('[data-pick="reason"] [aria-checked="true"]');
+    const svc = document.querySelector('[data-pick="svc"] [aria-pressed="true"]');
+    if (KIND === "new" && grp.dataset.pick === "svc") {
+      const sec = document.getElementById("planSec"), id = opt.dataset.svc;
+      sec.className = BRANDS[id] ? "brand-scope" : ""; sec.setAttribute("style", brandVars(id));
+      document.getElementById("plans").innerHTML = planRows(id, -1);
+      document.querySelectorAll("#plans > *").forEach((r, i) => { if (Motion.calm) return; r.style.animationDelay = i * 40 + "ms"; r.classList.add("enter"); r.addEventListener("animationend", () => r.classList.remove("enter"), { once: true }); });
+    }
+    const plan = document.querySelector('[data-pick="plan"] [aria-checked="true"]');
+    const ok = KIND === "new" ? svc && (plan || svc.dataset.svc === "other") : svc && document.querySelector('[data-pick="reason"] [aria-checked="true"]');
     document.getElementById("send").disabled = !ok;
+    if (KIND === "new") document.getElementById("sendNote").textContent = (plan && svc ? `${BRANDS[svc.dataset.svc].name} ${plan.dataset.plan} · ${eur(+plan.dataset.price)} / month · ` : "") + `The new account will arrive at ${ADDRESS}`;
   }
   if (e.target.closest("#send")) {
     const b = e.target.closest("#send"); b.disabled = true; b.classList.add("is-sending");
     Motion.morph(b, '<span class="spin" aria-hidden="true"></span>Sending');
-    setTimeout(() => (location.href = link("setup")), 600);
+    const svc = document.querySelector('[data-pick="svc"] [aria-pressed="true"]');
+    const extra = KIND === "new" && svc && BRANDS[svc.dataset.svc] ? `&svc=${svc.dataset.svc}&kind=new` : "";
+    setTimeout(() => (location.href = link("setup") + extra), 600);
   }
   if (e.target.closest("#reqLogin")) {
     toast("Login requested");
