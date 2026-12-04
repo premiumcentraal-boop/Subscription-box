@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subbox — interactions</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  body { background: var(--bg); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 56px 32px 96px; }
+  .top h1 { font-size: 3rem; line-height: 1.08; font-weight: 700; }
+  .top p { font-size: 1.125rem; color: var(--label-2); margin: 10px 0 40px; max-width: 60ch; line-height: 1.45; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .tile { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-1); display: flex; flex-direction: column; overflow: hidden; }
+  .tile.wide { grid-column: span 2; }
+  .stage { min-height: 240px; display: grid; place-items: center; padding: 60px 28px 28px; position: relative; background: var(--surface-2); }
+  .meta { padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 4px; }
+  .meta h2 { font-size: 1.0625rem; font-weight: 600; }
+  .meta p { font-size: 14px; color: var(--label-2); line-height: 1.4; }
+  .meta .src { font-size: 12px; color: var(--label-2); margin-top: 6px; }
+  .replay { position: absolute; right: 14px; top: 14px; min-height: 32px; padding: 0 12px; font-size: 13px; }
+  .mini-hero { background: var(--hero-solid); width: 100%; max-width: 520px; border-radius: var(--r-card); padding: 28px 24px; text-align: center; }
+  .mini-hero .code { justify-content: center; margin: 6px 0 0; }
+  .demo-tabs { position: static; transform: none; }
+  .steps-demo { width: 100%; max-width: 340px; }
+  .list-demo { width: 100%; max-width: 360px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .tile.wide { grid-column: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand" style="padding:0;margin-bottom:24px"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/></svg></span>Subbox</div>
+    <h1>Interactions</h1>
+    <p>Every action answers with quiet, physical feedback. Each card below works: tap it or press Replay. Springs are shared by web, iOS and Android (see motion.md).</p>
+  </header>
+
+  <div class="grid">
+    <!-- 1 Rolling code + spotlight + aurora -->
+    <section class="tile wide">
+      <div class="stage">
+        <button class="btn btn-soft replay" id="newCode">New code</button>
+        <div class="hero mini-hero" id="demoHero">
+          <div class="hero-inner">
+            <div class="hero-from"><span class="mono m-rose" aria-hidden="true">S</span> Streamly · Sign-in code</div>
+            <p class="code" id="demoCode" aria-label="Code 4 8 2 9 1 3"><span>482</span><span>913</span></p>
+            <p class="hero-meta">Move your pointer over the card</p>
+          </div>
+        </div>
+      </div>
+      <div class="meta"><h2>Rolling code, living light</h2><p>New codes roll in digit by digit like an odometer. Inside the card, two soft lights drift slowly, and on desktop a spotlight follows the pointer.</p><p class="src">From Bencho Rolling counter, Animate UI Sliding number, React Bits Spotlight card and Soft aurora · roll 200/13/0.4, 45 ms stagger</p></div>
+    </section>
+
+    <!-- 2 Copy -->
+    <section class="tile">
+      <div class="stage">
+        <button class="btn btn-strong" style="min-height:54px;padding:0 28px" data-copy="482913" data-done="Copied"><svg class="icon" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 8.5V6.5a2.5 2.5 0 0 0-2.5-2.5H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/></svg>Copy code</button>
+      </div>
+      <div class="meta"><h2>Copy</h2><p>The icon blurs away, a check draws itself, and a sheen crosses the button once. A toast rises out of a blur and leaves after 1.6 s.</p><p class="src">From Bencho Copy field and Animate UI Copy button · 120 ms out, 340 ms draw</p></div>
+    </section>
+
+    <!-- 3 Sliding tabs -->
+    <section class="tile">
+      <div class="stage" style="gap:18px">
+        <nav class="tabbar-ios demo-tabs" aria-label="Demo tabs">
+          <button aria-current="page"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 13.5 6 5.5h12l2.5 8V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 13.5H8l1.2 2.2h5.6l1.2-2.2h4.5"/></svg>Inbox</button>
+          <button><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.5 10h17M7.5 14.5h4"/></svg>Services</button>
+          <button><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5M14.5 14.5 18 18M18 6l-3.5 3.5M9.5 14.5 6 18"/></svg>Support</button>
+        </nav>
+        <div class="seg" style="width:280px"><button aria-pressed="true">Gmail</button><button aria-pressed="false">Outlook</button><button aria-pressed="false">iCloud</button></div>
+      </div>
+      <div class="meta"><h2>Gliding highlight</h2><p>One highlight slides to the tab you pick instead of jumping. The same highlight is used in the sidebar and in segmented controls.</p><p class="src">From Animate UI Tabs · slide 300/30</p></div>
+    </section>
+
+    <!-- 4 Inline confirm -->
+    <section class="tile">
+      <div class="stage">
+        <div class="group" style="width:100%;max-width:340px">
+          <div class="row"><span class="mono m-slate">C</span><div class="row-main"><div class="row-title">Cloudnote</div><div class="row-sub">Confirm your email</div></div><button class="btn btn-soft" data-confirm>Confirm</button></div>
+        </div>
+        <button class="btn btn-soft replay" data-replay="confirm">Replay</button>
+      </div>
+      <div class="meta"><h2>Confirm in place</h2><p>The button becomes a spinner, then "Confirmed". Its width follows on a spring. No dialog, no new screen.</p><p class="src">From Bencho Inline confirm · slide 300/30</p></div>
+    </section>
+
+    <!-- 5 Check draw -->
+    <section class="tile">
+      <div class="stage">
+        <div class="group steps-demo" id="stepsDemo"></div>
+        <button class="btn btn-soft replay" id="runSteps">Replay</button>
+      </div>
+      <div class="meta"><h2>Steps that tick</h2><p>During account setup each step's check draws itself, and the active step shows a spinner.</p><p class="src">From Animate UI Checkbox (draw) · pop 500/24, 340 ms draw</p></div>
+    </section>
+
+    <!-- 6 Toggle + radio -->
+    <section class="tile">
+      <div class="stage" style="gap:20px">
+        <div class="group" style="width:100%;max-width:340px">
+          <div class="row"><div class="row-main"><div class="row-title">A new address per service</div><div class="row-sub">Tap the switch</div></div><button class="toggle" role="switch" aria-checked="true" aria-label="A new address per service"></button></div>
+          <div data-pick="reason" role="radiogroup" aria-label="Demo reasons">
+            <button class="row radio-row" role="radio" aria-checked="true"><span class="radio"></span><span class="row-main">I can't sign in anymore</span></button>
+            <button class="row radio-row" role="radio" aria-checked="false"><span class="radio"></span><span class="row-main">The login code never arrives</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="meta"><h2>Switch and choice</h2><p>The switch thumb stretches while it travels. Choice dots pop in with a light bounce.</p><p class="src">From Bencho Liquid toggle (low stretch) · pop 500/24</p></div>
+    </section>
+
+    <!-- 7 List entrance -->
+    <section class="tile wide">
+      <div class="stage">
+        <div class="list-demo" id="listDemo"></div>
+        <button class="btn btn-soft replay" id="replayList">Replay</button>
+      </div>
+      <div class="meta"><h2>Arrive softly</h2><p>On first open, sections and rows rise 8 px out of a slight blur, one after another. It plays once, never while you scroll.</p><p class="src">From React Bits Animated list and Fade content · soft 170, 40 ms stagger</p></div>
+    </section>
+
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="motion.js"></script>
+<script>
+  const CHK = '<svg class="icon" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  function toast(m) { const t = document.getElementById("toast"); t.innerHTML = CHK + m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 1600); }
+
+  // Rolling code
+  const groups = document.querySelectorAll("#demoCode > span");
+  groups.forEach((g, i) => Motion.roll(g, g.textContent, { from: 0, offset: 200 + i * 160 }));
+  document.getElementById("newCode").onclick = () => {
+    const c = String(Math.floor(Math.random() * 1e6)).padStart(6, "0");
+    Motion.roll(groups[0], c.slice(0, 3)); Motion.roll(groups[1], c.slice(3), { offset: 160 });
+    document.getElementById("demoCode").setAttribute("aria-label", "Code " + c.split("").join(" "));
+  };
+
+  // Copy + confirm + radio
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-copy]"); if (c) { toast("Code copied"); Motion.copied(c, c.dataset.done); }
+    const f = e.target.closest("[data-confirm]");
+    if (f && !f.classList.contains("is-done")) {
+      f.classList.add("is-done"); Motion.morph(f, '<span class="spin"></span>');
+      setTimeout(() => Motion.morph(f, Motion.CHECK + "Confirmed"), 700);
+    }
+    const r = e.target.closest("[data-replay=confirm]");
+    if (r) { const b = document.querySelector("[data-confirm]"); b.classList.remove("is-done"); Motion.morph(b, "Confirm"); }
+    const opt = e.target.closest("[data-pick] > button");
+    if (opt) opt.parentElement.querySelectorAll(":scope > button").forEach((b) => b.setAttribute("aria-checked", String(b === opt)));
+  });
+
+  // Steps
+  const STEPS = ["Request received", "Creating your new account", "Routing it to your box", "Testing sign-in"];
+  const box = document.getElementById("stepsDemo");
+  let timer;
+  function runSteps() {
+    clearInterval(timer);
+    box.innerHTML = STEPS.map((t) => `<div class="row step-row"><span class="st wait"></span><span class="row-main row-title" style="font-weight:500">${t}</span></div>`).join("");
+    let cur = 0;
+    const paint = () => box.querySelectorAll(".st").forEach((st, i) => {
+      const s = i < cur ? "done" : i === cur ? "active" : "wait";
+      if (st.dataset.s === s) return; st.dataset.s = s; st.className = "st " + s; st.innerHTML = s === "done" ? Motion.CHECK : "";
+    });
+    paint(); timer = setInterval(() => { cur++; paint(); if (cur > 4) clearInterval(timer); }, 900);
+  }
+  runSteps(); document.getElementById("runSteps").onclick = runSteps;
+
+  // List
+  const ROWS = [["S", "rose", "Streamly", "Sign-in code"], ["C", "slate", "Cloudnote", "Confirm your email"], ["M", "plum", "Melodia", "Renews tomorrow"], ["G", "sand", "Gymflow", "Payment received"]];
+  function list() {
+    const l = document.getElementById("listDemo");
+    l.innerHTML = `<div class="group">${ROWS.map((r) => `<div class="row"><span class="mono m-${r[1]}">${r[0]}</span><div class="row-main"><div class="row-title">${r[2]}</div><div class="row-sub">${r[3]}</div></div></div>`).join("")}</div>`;
+    if (Motion.calm) return;
+    l.querySelectorAll(".row").forEach((el, i) => { el.style.animationDelay = i * 60 + "ms"; el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); });
+  }
+  list(); document.getElementById("replayList").onclick = list;
+
+  Motion.init();
+</script>
+</body>
+</html>

@@ -155,7 +155,7 @@ function servicesBody() {
   const total = SERVICES.reduce((a, s) => a + s.price, 0);
   return `<div class="total">
       <p class="subhead">Every month</p>
-      <p class="big">${eur(total)}<small>/ month</small></p>
+      <p class="big"><span id="total">${eur(total)}</span><small>/ month</small></p>
       <div class="bar" aria-hidden="true">${SERVICES.filter((s) => s.price).map((s) => `<span style="flex:${s.price};background:${s.color}"></span>`).join("")}</div>
       <p class="footnote" style="margin-top:8px">5 services · next payment tomorrow</p>
     </div>
@@ -192,7 +192,7 @@ function addressBody() {
       </ol></div>
     </section>
     <div class="group">
-      <div class="row"><div class="row-main"><div class="row-title">A new address per service</div><div class="row-sub">alex.streamly@subbox.mail</div></div><span class="toggle" role="switch" aria-checked="true" aria-label="A new address per service"></span></div>
+      <div class="row"><div class="row-main"><div class="row-title">A new address per service</div><div class="row-sub">alex.streamly@subbox.mail</div></div><button class="toggle" role="switch" aria-checked="true" aria-label="A new address per service"></button></div>
     </div>`;
 }
 
@@ -292,7 +292,7 @@ function bodyFor(s) {
 
 /* ---------- Shells ---------- */
 function iosShell() {
-  const tabs = `<nav class="tabbar-ios" aria-label="Tabs">${TABS.map(([k, l, i]) => `<button onclick="location.href='${link(k)}'" ${tabOf(S) === k ? 'aria-current="page"' : ""}>${ic(i)}${l}</button>`).join("")}</nav><div class="home-ind"></div>`;
+  const tabs = `<nav class="tabbar-ios" aria-label="Tabs">${TABS.map(([k, l, i]) => `<button data-href="${link(k)}" ${tabOf(S) === k ? 'aria-current="page"' : ""}>${ic(i)}${l}</button>`).join("")}</nav><div class="home-ind"></div>`;
   if (S === "inbox") {
     return `<div class="phone ios">
       <div class="hero" style="padding-top:0">${statusBar(true)}
@@ -312,7 +312,7 @@ function iosShell() {
 }
 
 function androidShell() {
-  const nav = `<nav class="navbar-android" aria-label="Navigation">${TABS.map(([k, l, i]) => `<button onclick="location.href='${link(k)}'" ${tabOf(S) === k ? 'aria-current="page"' : ""}><span class="pill">${ic(i)}</span>${l}</button>`).join("")}</nav><div class="gesture"></div>`;
+  const nav = `<nav class="navbar-android" aria-label="Navigation">${TABS.map(([k, l, i]) => `<button data-href="${link(k)}" ${tabOf(S) === k ? 'aria-current="page"' : ""}><span class="pill">${ic(i)}</span>${l}</button>`).join("")}</nav><div class="gesture"></div>`;
   const isDetail = PUSHED.includes(S);
   const bar = isDetail
     ? `<div class="appbar"><a class="back" href="${link(BACK[S][0])}" aria-label="Back" style="color:inherit">${ic("arrowBack")}</a><h1>${titleFor(S)}</h1></div>`
@@ -326,7 +326,7 @@ function androidShell() {
 }
 
 function webShell() {
-  const nav = TABS.map(([k, l, i]) => `<button onclick="location.href='${link(k)}'" ${tabOf(S) === k ? 'aria-current="page"' : ""}>${ic(i)}${l}${k === "inbox" ? '<span class="count">2</span>' : ""}</button>`).join("");
+  const nav = TABS.map(([k, l, i]) => `<button data-href="${link(k)}" ${tabOf(S) === k ? 'aria-current="page"' : ""}>${ic(i)}${l}${k === "inbox" ? '<span class="count">2</span>' : ""}</button>`).join("");
   const listInbox = `<div class="listcol-head"><h1 class="title2">Inbox</h1><button class="icon-btn" aria-label="Filter">${ic("sliders")}</button></div>
     <div class="search">${ic("search")} Search codes, services, receipts</div>
     ${needsGroup()}${todayGroup()}`;
@@ -363,7 +363,7 @@ function webShell() {
     </aside>
     <main class="listcol">${list}</main>
     <section class="detailcol" aria-label="Details"><div class="inner">${detail}</div></section>
-    <nav class="web-tabs" aria-label="Tabs">${TABS.map(([k, l, i]) => `<button onclick="location.href='${link(k)}'" ${tabOf(S) === k ? 'aria-current="page"' : ""}>${ic(i)}${l}</button>`).join("")}</nav>
+    <nav class="web-tabs" aria-label="Tabs">${TABS.map(([k, l, i]) => `<button data-href="${link(k)}" ${tabOf(S) === k ? 'aria-current="page"' : ""}>${ic(i)}${l}</button>`).join("")}</nav>
   </div>`;
 }
 
@@ -381,16 +381,14 @@ document.addEventListener("click", (e) => {
   if (c) {
     navigator.clipboard?.writeText(c.dataset.copy).catch(() => {});
     toast(c.dataset.msg || "Copied");
-    if (c.dataset.done) {
-      const html = c.innerHTML; c.classList.add("is-done"); c.innerHTML = ic("check") + c.dataset.done;
-      setTimeout(() => { c.classList.remove("is-done"); c.innerHTML = html; }, 1600);
-    }
+    Motion.copied(c, c.dataset.done);
     return;
   }
   const f = e.target.closest("[data-confirm],[data-confirm-big]");
   if (f && !f.classList.contains("is-done")) {
-    f.textContent = "…"; f.setAttribute("aria-busy", "true");
-    setTimeout(() => { f.removeAttribute("aria-busy"); f.classList.add("is-done"); f.innerHTML = ic("check") + "Confirmed"; toast("Email confirmed"); }, 700);
+    f.classList.add("is-done"); f.setAttribute("aria-busy", "true");
+    Motion.morph(f, '<span class="spin" aria-hidden="true"></span><span class="sr">Confirming</span>');
+    setTimeout(() => { f.removeAttribute("aria-busy"); Motion.morph(f, Motion.CHECK + "Confirmed"); toast("Email confirmed"); }, 700);
   }
 });
 
@@ -404,7 +402,8 @@ document.addEventListener("click", (e) => {
     document.getElementById("send").disabled = !ok;
   }
   if (e.target.closest("#send")) {
-    const b = e.target.closest("#send"); b.disabled = true; b.textContent = "Sending…";
+    const b = e.target.closest("#send"); b.disabled = true; b.classList.add("is-sending");
+    Motion.morph(b, '<span class="spin" aria-hidden="true"></span>Sending');
     setTimeout(() => (location.href = link("setup")), 600);
   }
   if (e.target.closest("#reqLogin")) {
@@ -423,12 +422,13 @@ document.addEventListener("click", (e) => {
     ring.style.strokeDashoffset = C * (SETUP.left / SETUP.total);
     const cur = ready ? 4 : e < 120 ? 1 : e < 270 ? 2 : 3;
     rows.forEach((r, i) => {
-      const st = r.querySelector(".st");
-      st.className = "st " + (i < cur ? "done" : i === cur ? "active" : "wait");
-      st.innerHTML = i < cur ? ic("check") : "";
+      const st = r.querySelector(".st"), state = i < cur ? "done" : i === cur ? "active" : "wait";
+      if (st.dataset.s === state) return;
+      st.dataset.s = state; st.className = "st " + state;
+      st.innerHTML = state === "done" ? Motion.CHECK : "";
       r.querySelector(".row-title").style.color = i > cur ? "var(--label-2)" : "";
     });
-    const sl = document.getElementById("setupLeft"); sl.textContent = ready ? "Ready" : mmss(SETUP.left); sl.classList.toggle("is-ready", ready);
+    const sl = document.getElementById("setupLeft"); Motion.roll(sl, ready ? "Ready" : mmss(SETUP.left)); sl.classList.toggle("is-ready", ready);
     document.getElementById("setupLabel").textContent = ready ? "All set" : "until it's ready";
     const b = document.getElementById("reqLogin"); b.disabled = !ready;
     document.getElementById("loginNote").textContent = ready ? "Your sign-in code arrives in your Inbox." : "Available when setup is done. You can close the app; we'll notify you.";
@@ -446,10 +446,23 @@ document.addEventListener("click", (e) => {
     live.style.strokeDashoffset = 1000 - frac * 1000;
     const pt = live.getPointAtLength(len * frac);
     dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
-    document.getElementById("expLeft").textContent = CODE.left > 0 ? mmss(CODE.left) : "Expired";
+    Motion.roll(document.getElementById("expLeft"), CODE.left > 0 ? mmss(CODE.left) : "Expired");
     document.getElementById("expLabel").textContent = CODE.left > 0 ? (CODE.left < 60 ? "almost expired" : "until it expires") : "Ask for a new code";
     if (CODE.left <= 0) { document.getElementById("code").classList.add("is-expired"); const b = document.getElementById("copyCode"); b.disabled = true; b.style.opacity = .6; }
   };
   place();
   if (!Q.has("still")) setInterval(() => { if (CODE.left > 0) { CODE.left--; place(); } }, 1000);
 })();
+
+/* Tabs: let the highlight glide before the page changes. */
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-href]");
+  if (t) setTimeout(() => (location.href = t.dataset.href), Motion.calm ? 0 : 220);
+});
+
+/* Numbers that arrive: the code and the monthly total roll in like an odometer. */
+document.querySelectorAll("#code > span").forEach((g, i) => Motion.roll(g, g.textContent, { from: 0, offset: 120 + i * 160 }));
+const total = document.getElementById("total");
+if (total) Motion.roll(total, total.textContent, { from: 0, offset: 150, stagger: 40 });
+
+Motion.init();

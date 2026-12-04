@@ -57,7 +57,7 @@ h1, h2, h3, p { margin: 0; text-wrap: balance; }
 .curve-dot { fill: #fff; filter: drop-shadow(0 0 8px rgba(255,255,255,.95)); }
 .expiry { display: flex; flex-direction: column; align-items: flex-end; position: absolute; right: 8%; top: 18px; text-align: right; }
 .expiry strong { font-size: var(--t-title2); font-weight: var(--w-semibold); }
-.expiry span { font-size: var(--t-footnote); color: rgba(255,255,255,.88); }
+.expiry > span { font-size: var(--t-footnote); color: rgba(255,255,255,.88); }
 .curve-wrap { position: relative; width: 100%; }
 .hero-actions { display: flex; flex-direction: column; align-items: center; gap: var(--s1); width: 100%; }
 
@@ -262,7 +262,7 @@ a.row { color: inherit; text-decoration: none; }
 .ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .ring-text strong.is-ready { font-size: 1.75rem; }
 .ring-text strong { font-size: 2.5rem; font-weight: var(--w-semibold); line-height: 1.05; }
-.ring-text span { font-size: var(--t-footnote); color: rgba(255,255,255,.9); margin-top: 4px; }
+.ring-text > span { font-size: var(--t-footnote); color: rgba(255,255,255,.9); margin-top: 4px; }
 .step-row { min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
 .step-row + .step-row::before { left: calc(var(--s4) + 28px + var(--s3)) !important; }
 .st { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; }
@@ -274,3 +274,114 @@ a.row { color: inherit; text-decoration: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .st.active::after { animation: none; border-color: var(--accent) transparent transparent var(--accent); } }
 .login-box { display: flex; flex-direction: column; gap: var(--s2); text-align: center; }
+
+/* ======================================================================
+   Premium layer — motion + finish (ideas from Bencho, Animate UI, React Bits;
+   re-implemented here, values from tokens.css)
+   ====================================================================== */
+
+/* Press: every tappable thing gives slightly under the thumb */
+.btn, .row-link, .svc, .chip, .seg button, .tabbar-ios button, .side-nav button, .icon-btn { transition: transform var(--dur-press) var(--spring-press), background var(--dur-2) var(--ease), color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+.btn:active, .chip:active { transform: scale(.97); }
+.row-link:active { transform: scale(.985); }
+.svc:active, .tabbar-ios button:active, .icon-btn:active { transform: scale(.94); }
+@media (hover: hover) {
+  .btn-strong:hover { background: var(--wine-900); }
+  .theme-dark .btn-strong:hover { background: #fff; }
+  .btn-accent:hover { background: var(--wine-800); }
+  .btn-soft:hover { background: var(--wine-200); }
+  .btn-light:hover { box-shadow: 0 10px 28px rgba(42,10,19,.24); }
+}
+
+/* Rolling digits */
+.rl-wrap { display: inline-flex; }
+.rl { display: inline-block; height: 1.12em; line-height: 1.12em; overflow: hidden; vertical-align: bottom; -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+.rl-col { display: flex; flex-direction: column; will-change: transform; }
+.rl-col span { display: block; height: 1.12em; line-height: 1.12em; text-align: center; }
+.rl-s { display: inline-block; line-height: 1.12em; }
+.code > span { display: inline-flex; }
+
+/* Copy: icon blurs out, check draws itself, one sheen */
+.icon-out { animation: icon-out 120ms var(--ease-out) forwards; }
+.icon-in { animation: icon-in 260ms var(--ease-out); }
+@keyframes icon-out { to { transform: scale(.5); filter: blur(3px); opacity: 0; } }
+@keyframes icon-in { from { transform: scale(.5); filter: blur(3px); opacity: 0; } }
+.icon.draw path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw 340ms var(--ease-out) 60ms forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.btn { position: relative; overflow: hidden; }
+.btn.sheen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); transform: translateX(-100%); animation: sheen 700ms var(--ease-out) forwards; pointer-events: none; }
+.btn-strong.sheen::after, .btn-accent.sheen::after { background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.22) 50%, transparent 70%); }
+@keyframes sheen { to { transform: translateX(100%); } }
+.chip .icon.draw { color: var(--success); }
+.chip-glass .icon.draw { color: #fff; }
+
+/* Spinner used inside morphing buttons */
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; opacity: .8; }
+.btn.is-sending { background: var(--accent); color: var(--on-accent); opacity: .85; }
+
+/* Sliding highlight */
+.side-nav.has-ind { position: relative; }
+.has-ind > button { position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; }
+.ind { position: absolute; top: 0; left: 0; z-index: 0; border-radius: var(--r-pill); pointer-events: none; }
+.tabbar-ios .ind { background: var(--accent-soft); }
+.side-nav .ind { background: var(--accent-soft); border-radius: 12px; }
+.seg .ind { background: var(--surface); box-shadow: var(--shadow-1); }
+.seg { position: relative; }
+.navbar-android [aria-current="page"] .pill { animation: pill-grow var(--dur-slide) var(--spring-slide); }
+@keyframes pill-grow { from { transform: scaleX(.45); opacity: .4; } }
+
+/* Entrance: rise from a soft blur (first paint only) */
+.enter { animation: enter var(--dur-soft) var(--spring-soft) backwards; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } }
+
+/* Gradient cards: specular edge, slow aurora light, pointer spotlight */
+.hero { box-shadow: var(--edge), var(--shadow-1); }
+.ios > .hero { box-shadow: var(--edge); }
+.hero::before { content: ""; position: absolute; inset: -25%; z-index: -1; pointer-events: none;
+  background: radial-gradient(28% 24% at 22% 30%, rgba(255,214,222,.22), transparent 70%),
+              radial-gradient(26% 22% at 78% 64%, rgba(255,170,188,.18), transparent 70%);
+  filter: blur(24px); animation: aurora 24s ease-in-out infinite alternate; }
+@keyframes aurora { 50% { transform: translate(6%, 4%) rotate(8deg); } 100% { transform: translate(-5%, 6%) rotate(-6deg); } }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 300ms var(--ease-out);
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.16), transparent 70%); }
+.hero.lit::after { opacity: 1; }
+
+/* Selection: radio dot and tile badge pop */
+.radio { position: relative; }
+.radio::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--accent); transform: scale(0); transition: transform var(--dur-pop) var(--spring-pop); }
+.radio-row[aria-checked="true"] .radio { box-shadow: inset 0 0 0 2px var(--accent); }
+.radio-row[aria-checked="true"] .radio::after { transform: scale(1); }
+.svc[aria-pressed="true"]::after { animation: badge-pop var(--dur-pop) var(--spring-pop); }
+@keyframes badge-pop { from { transform: scale(0); } }
+.svc { transition: transform var(--dur-press) var(--spring-press), box-shadow var(--dur-1) var(--ease); }
+
+/* Setup steps: checks draw, active ring spins */
+.st.done { animation: badge-pop var(--dur-pop) var(--spring-pop); }
+
+/* Toggle with a stretching thumb */
+.toggle { cursor: pointer; transition: background var(--dur-2) var(--ease); }
+.toggle[aria-checked="false"] { background: var(--separator); }
+.toggle::after { right: auto; left: 22px; transition: left var(--dur-slide) var(--spring-slide); }
+.toggle[aria-checked="false"]::after { left: 2px; }
+.toggle.moving::after { animation: stretch var(--dur-slide) var(--ease-out); }
+@keyframes stretch { 40% { width: 34px; } }
+.toggle[aria-checked="true"].moving::after { animation-name: stretch-r; }
+@keyframes stretch-r { 40% { width: 34px; margin-left: -7px; } }
+
+/* Toast springs up out of a blur */
+.toast { transform: translate(-50%, 16px) scale(.96); filter: blur(6px); transition: opacity 220ms var(--ease-out), transform var(--dur-soft) var(--spring-soft), filter 300ms var(--ease-out); }
+.toast.show { transform: translate(-50%, 0) scale(1); filter: blur(0); }
+.toast .icon { color: var(--wine-300); }
+
+/* Disabled → enabled feels like it wakes up */
+.btn:not(:disabled) { transition: transform var(--dur-press) var(--spring-press), background 300ms var(--ease), color 300ms var(--ease); }
+
+/* Static screenshots and reduced motion: no movement */
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
+.still .icon.draw path { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .hero::before, .spin, .st.active::after { animation: none; }
+  .enter { animation: fade 200ms ease-out backwards; }
+  .icon.draw path { animation: none; stroke-dashoffset: 0; }
+  @keyframes fade { from { opacity: 0; } }
+}
