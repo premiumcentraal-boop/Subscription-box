@@ -442,3 +442,57 @@ a.row { color: inherit; text-decoration: none; }
 .code-inline { font-variant-numeric: tabular-nums; letter-spacing: .04em; font-size: var(--t-body); }
 .android .acc-head .mono { border-radius: 50%; }
 #accDetail { display: flex; flex-direction: column; gap: var(--s6); }
+
+/* ---------- Service colour (brands.js) ----------
+   Each service owns one colour. Inside .brand-scope the accent becomes that colour, so icon buttons,
+   selection, the back link, progress and focus all follow the service you're looking at. App chrome stays wine. */
+:root { --b-ink: var(--wine-700); --b-dk: var(--wine-300); --b-chart: var(--wine-500); --b-hero: var(--hero-solid); --b-on: #fff; } /* defaults; brands.js sets them per service */
+.brand-scope { --accent: var(--b-ink); --accent-ink: var(--b-ink); --accent-soft: color-mix(in srgb, var(--b-ink) 11%, var(--surface)); }
+.theme-dark .brand-scope { --accent: var(--b-dk); --accent-ink: var(--b-dk); --accent-soft: color-mix(in srgb, var(--b-dk) 16%, var(--surface)); }
+.brand-scope :focus-visible { outline-color: color-mix(in srgb, var(--b-ink) 55%, transparent); }
+.phone.brand-wash { background: radial-gradient(140% 360px at 50% 0, color-mix(in srgb, var(--b-chart) 16%, var(--bg)) 0%, var(--bg) 100%) no-repeat, var(--bg); }
+.theme-dark .phone.brand-wash { background: radial-gradient(140% 360px at 50% 0, color-mix(in srgb, var(--b-chart) 22%, var(--bg)) 0%, var(--bg) 100%) no-repeat, var(--bg); }
+.brand-wash .tabbar-ios, .brand-wash .navbar-android { --accent: var(--wine-700); --accent-soft: var(--wine-100); --accent-ink: var(--wine-700); }
+.theme-dark .brand-wash .tabbar-ios, .theme-dark .brand-wash .navbar-android { --accent: var(--wine-300); --accent-soft: color-mix(in srgb, var(--wine-300) 18%, var(--surface)); --accent-ink: var(--wine-300); }
+
+/* App-icon tile: Apple's ~22.4% corner ratio, hairline inner edge, soft lift. */
+.logo { --sz: 40px; width: var(--sz); height: var(--sz); border-radius: calc(var(--sz) * .2237); display: grid; place-items: center; flex: none; position: relative; overflow: hidden;
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14), 0 1px 2px rgba(20,8,12,.10), 0 4px 12px -4px rgba(20,8,12,.18); }
+.logo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 46%); pointer-events: none; }
+.logo svg { width: 58%; height: 58%; }
+.logo b { font-size: calc(var(--sz) * .44); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.logo b.lm-1 { font-size: calc(var(--sz) * .56); letter-spacing: -.04em; padding-bottom: .08em; }
+.logo b.lm-3 { font-size: calc(var(--sz) * .27); letter-spacing: .02em; }
+.hero-from .logo { box-shadow: 0 0 0 1.5px rgba(255,255,255,.55); border-radius: 8px; }
+.detail-head .logo { border-radius: calc(var(--sz) * .2237); }
+
+/* Services list */
+.svc-row { min-height: 76px; gap: var(--s4); }
+.svc-list .svc-row + .svc-row::before { left: calc(var(--s4) + 48px + var(--s4)); }
+.svc-row .row-title { font-size: var(--t-body); }
+.svc-end { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.svc-end .amount { font-size: var(--t-body); font-weight: var(--w-semibold); font-variant-numeric: tabular-nums; }
+.svc-next { font-size: var(--t-footnote); color: var(--label-2); }
+.svc-next.is-soon { color: var(--warning); font-weight: var(--w-semibold); }
+
+/* Pass: the service's own card, like a Wallet pass. */
+.pass { position: relative; overflow: hidden; border-radius: var(--r-card); background: var(--b-hero); color: var(--b-on); padding: var(--s5); aspect-ratio: 1.586; min-height: 200px; display: flex; flex-direction: column;
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12), 0 1px 2px rgba(0,0,0,.08), 0 18px 40px -18px color-mix(in srgb, var(--b-chart) 70%, transparent); }
+.pass-mark { position: absolute; right: -54px; bottom: -64px; opacity: .14; transform: rotate(-12deg); pointer-events: none; }
+.pass-mark .logo { box-shadow: none; background: transparent !important; }
+.pass-mark .logo::after { display: none; }
+.pass-mark .logo svg path { fill: currentColor; }
+.pass-mark .logo b { color: currentColor !important; }
+.pass-top { display: flex; align-items: center; justify-content: space-between; position: relative; }
+.pass-top .logo { box-shadow: 0 0 0 1px rgba(255,255,255,.22), 0 6px 16px -6px rgba(0,0,0,.4); }
+.pass-plan { font-size: var(--t-footnote); font-weight: var(--w-semibold); padding: 5px 12px; border-radius: var(--r-pill); background: rgba(0,0,0,.24); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.pass-name { font-size: var(--t-title2); font-weight: var(--w-bold); letter-spacing: -.01em; margin-top: auto; position: relative; }
+.pass-row { display: flex; gap: var(--s8); margin-top: var(--s2); position: relative; }
+.pass-k { display: block; font-size: var(--t-caption); font-weight: var(--w-semibold); opacity: .72; text-transform: uppercase; letter-spacing: .06em; }
+.pass-v { display: block; font-size: var(--t-title3); font-weight: var(--w-semibold); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.web .pass { aspect-ratio: auto; min-height: 220px; }
+
+/* Setup for a service runs on that service's card. */
+.brand-scope .setup-hero { background: var(--b-hero); color: var(--b-on); }
+.theme-dark .logo { box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 4px 12px -4px rgba(0,0,0,.5); }
+.svc .logo b { font-size: calc(var(--sz) * .5); }

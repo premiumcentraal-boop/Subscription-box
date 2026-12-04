@@ -14,7 +14,7 @@ const ADDRESS = `${ME.local}@${ME.domain}`;
 
 const NEEDS = [
   { id: "c1", service: "Prime Video", mono: "P", tone: "slate", title: "Confirm your email", sub: "Finish creating your account", time: "14 min" },
-  { id: "c2", service: "Apple TV+", mono: "A", tone: "sage", title: "Verify new account", sub: "Link valid for 23 hours", time: "1 h" },
+  { id: "c2", service: "Apple TV", mono: "A", tone: "sage", title: "Verify new account", sub: "Link valid for 23 hours", time: "1 h" },
 ];
 const TODAY = [
   { service: "Spotify", mono: "S", tone: "sage", title: "Spotify", sub: "Renews tomorrow", amount: "€13.99", tag: ["warn", "Tomorrow"] },
@@ -24,11 +24,11 @@ const TODAY = [
 /* Netherlands list prices, December 2026 (comparison sites; verify on each service before launch).
    Logins are fictional. Each account uses its own Subbox address. Sorted by next payment. */
 const SERVICES = [
-  { id: "spotify", name: "Spotify", mono: "S", tone: "sage", plan: "Premium Individual", price: 13.99, next: "5 Dec", when: "Renews tomorrow", soon: true, since: "January 2022", pw: "tide-Kx4-lantern", color: "var(--wine-800)" },
-  { id: "videoland", name: "Videoland", mono: "V", tone: "clay", plan: "Plus", price: 11.99, next: "9 Dec", when: "Renews 9 Dec", since: "June 2024", pw: "Pq8-mosaic-harbor", color: "var(--wine-600)" },
-  { id: "netflix", name: "Netflix", mono: "N", tone: "rose", plan: "Standard", price: 15.99, next: "18 Dec", when: "Renews 18 Dec", since: "March 2023", pw: "Vk7-rumba-Q2tide", profile: "Alex", color: "var(--wine-500)" },
-  { id: "disney", name: "Disney+", mono: "D", tone: "slate", plan: "Standard", price: 10.99, next: "22 Dec", when: "Renews 22 Dec", since: "November 2024", pw: "orbit-9Lm-cedar", profile: "Alex", color: "var(--wine-300)" },
-  { id: "hbomax", name: "HBO Max", mono: "H", tone: "plum", plan: "Premium", price: 16.99, next: "2 Jan", when: "Renews 2 Jan", since: "July 2025", pw: "Hn3-velvet-quarry", profile: "Alex", color: "var(--wine-200)" },
+  { id: "spotify", name: "Spotify", mono: "S", tone: "sage", plan: "Premium Individual", price: 13.99, next: "5 Dec", when: "Renews tomorrow", soon: true, since: "January 2022", pw: "tide-Kx4-lantern" },
+  { id: "videoland", name: "Videoland", mono: "V", tone: "clay", plan: "Plus", price: 11.99, next: "9 Dec", when: "Renews 9 Dec", since: "June 2024", pw: "Pq8-mosaic-harbor" },
+  { id: "netflix", name: "Netflix", mono: "N", tone: "rose", plan: "Standard", price: 15.99, next: "18 Dec", when: "Renews 18 Dec", since: "March 2023", pw: "Vk7-rumba-Q2tide", profile: "Alex" },
+  { id: "disney", name: "Disney+", mono: "D", tone: "slate", plan: "Standard", price: 10.99, next: "22 Dec", when: "Renews 22 Dec", since: "November 2024", pw: "orbit-9Lm-cedar", profile: "Alex" },
+  { id: "hbomax", name: "HBO Max", mono: "H", tone: "plum", plan: "Premium", price: 16.99, next: "2 Jan", when: "Renews 2 Jan", since: "July 2025", pw: "Hn3-velvet-quarry", profile: "Alex" },
 ];
 const svcAddr = (x) => `${ME.local}.${x.id}@${ME.domain}`;
 const ACC = SERVICES.find((x) => x.id === Q.get("svc")) || SERVICES.find((x) => x.id === "netflix");
@@ -87,7 +87,7 @@ const LONG = (sec) => (sec >= 3600 ? Math.round(sec / 3600) + " h" : mmss(sec));
 const NOW_ITEMS = {
   code: { id: "code", type: "code", service: "Netflix", mono: "N", tone: "rose", kind: "Sign-in code", fact: "2 min ago · sent to " + ADDRESS, code: "482913", total: 600, left: STATE === "expiring" || Q.get("latest") === "expiring" ? 48 : 462 },
   confirm: { id: "c1", type: "confirm", service: "Prime Video", mono: "P", tone: "slate", kind: "Confirm email", title: "Confirm your email", fact: "14 min ago · finishes your sign-up", total: 86400, left: 82800, action: "Confirm email" },
-  verify: { id: "c2", type: "confirm", service: "Apple TV+", mono: "A", tone: "sage", kind: "Verify account", title: "Verify your new account", fact: "1 h ago · one tap, no email needed", total: 86400, left: 79200, action: "Verify account" },
+  verify: { id: "c2", type: "confirm", service: "Apple TV", mono: "A", tone: "sage", kind: "Verify account", title: "Verify your new account", fact: "1 h ago · one tap, no email needed", total: 86400, left: 79200, action: "Verify account" },
   login: { id: "login", type: "login", service: "Netflix", mono: "N", tone: "rose", kind: "New account", title: "Your new login is ready", fact: "Set up 3 min ago · routed to " + ADDRESS, action: "Request login" },
   payment: { id: "pay", type: "amount", service: "Videoland", mono: "V", tone: "clay", kind: "Payment received", amount: "€11.99", fact: "Today, 09:12 · Plus, monthly", action: "View receipt" },
   renewal: { id: "renew", type: "amount", service: "Spotify", mono: "S", tone: "sage", kind: "Renews tomorrow", amount: "€13.99", fact: "Charged on 5 Dec · Premium Individual", action: "Review plan" },
@@ -125,7 +125,7 @@ function nowSlide(it, i, n) {
     : it.type === "clear" ? `<div class="now-clear" aria-hidden="true">${Motion.CHECK}</div><p class="now-title">${it.title}</p>`
     : `<p class="now-title">${it.title}</p>`;
   return `<article class="now-slide" data-item="${it.id}" role="group" aria-roledescription="slide" aria-label="${n > 1 ? `${i + 1} of ${n}: ` : ""}${it.service || ""} ${it.kind}">
-      ${it.type === "clear" ? "" : `<div class="hero-from">${mono(it.mono, it.tone)} ${it.service} · ${it.kind}</div>`}
+      ${it.type === "clear" ? "" : `<div class="hero-from">${logo(it.service, 26)} ${it.service} · ${it.kind}</div>`}
       ${big}
       <p class="now-fact">${it.fact}</p>
       ${timeLeft(it)}
@@ -149,7 +149,7 @@ function needsGroup() {
     <h2 class="section-label" id="needs">Needs you <span class="footnote">${items.length}</span></h2>
     <div class="group">${items.map((n, i) => `
       <div class="row row-link ${S === "inbox" && i === 0 ? "is-selected" : ""}" data-select="${Object.keys(NOW_ITEMS).find((k) => NOW_ITEMS[k] === n)}" tabindex="0">
-        ${mono(n.mono, n.tone)}
+        ${logo(n.service)}
         <div class="row-main"><div class="row-title">${n.service}</div><div class="row-sub">${sub(n)}</div></div>
         ${n.type === "confirm" ? `<button class="btn btn-soft" data-confirm aria-label="Confirm ${n.service}">Confirm</button>` : `<div class="row-end"><span>${n.type === "code" ? "2 min" : "3 min"}</span></div>`}
       </div>`).join("")}
@@ -162,7 +162,7 @@ function todayGroup() {
     <h2 class="section-label" id="today">Today</h2>
     <div class="group">${TODAY.map((t) => `
       <div class="row">
-        ${mono(t.mono, t.tone)}
+        ${logo(t.service)}
         <div class="row-main"><div class="row-title">${t.title}</div><div class="row-sub">${t.sub}</div></div>
         <div class="row-end">${t.amount ? `<span class="amount">${t.amount}</span>` : ""}${t.tag ? `<span class="tag tag-${t.tag[0]}">${t.tag[1]}</span>` : t.time ? `<span>${t.time}</span>` : ""}</div>
       </div>`).join("")}
@@ -173,7 +173,7 @@ function todayGroup() {
 function detailBody() {
   const n = NEEDS[0];
   return `<div class="detail-head">
-      ${mono(n.mono, n.tone)}
+      ${logo(n.service, 64)}
       <p class="subhead">${n.service} · ${n.time} ago</p>
       <h1 class="title2">${n.title}</h1>
       <p class="subhead" style="max-width:30ch">One tap finishes creating your ${n.service} account. No need to open the email.</p>
@@ -194,15 +194,15 @@ function servicesBody() {
   return `<div class="total">
       <p class="subhead">Every month</p>
       <p class="big"><span id="total">${eur(total)}</span><small>/ month</small></p>
-      <div class="bar" aria-hidden="true">${SERVICES.map((x) => `<span style="flex:${x.price};background:${x.color}"></span>`).join("")}</div>
+      <div class="bar" aria-hidden="true">${SERVICES.map((x) => `<span style="flex:${x.price};background:${BRANDS[x.id].chart}"></span>`).join("")}</div>
       <p class="footnote" style="margin-top:8px">${SERVICES.length} services · Spotify renews tomorrow</p>
     </div>
     <section aria-labelledby="svc">
       <h2 class="section-label" id="svc">Your services <span class="footnote">By next payment</span></h2>
-      <div class="group">${SERVICES.map((x) => `
-        <a class="row row-link ${P === "web" && tabOf(S) === "services" && x === ACC ? "is-selected" : ""}" href="${link("account")}&svc=${x.id}" data-account="${x.id}" ${P === "web" && x === ACC ? 'aria-current="true"' : ""}>${mono(x.mono, x.tone)}
-          <div class="row-main"><div class="row-title">${x.name}</div><div class="row-sub">${x.plan}${x.soon ? "" : " · " + x.next}</div></div>
-          <div class="row-end"><span class="amount">${eur(x.price)}</span>${x.soon ? '<span class="tag tag-warn">Tomorrow</span>' : ""}</div>
+      <div class="group svc-list">${SERVICES.map((x) => `
+        <a class="row row-link svc-row brand-scope ${P === "web" && tabOf(S) === "services" && x === ACC ? "is-selected" : ""}" style="${brandVars(x.id)}" href="${link("account")}&svc=${x.id}" data-account="${x.id}" ${P === "web" && x === ACC ? 'aria-current="true"' : ""}>${logo(x.id, 48)}
+          <div class="row-main"><div class="row-title">${x.name}</div><div class="row-sub">${x.plan}</div></div>
+          <div class="svc-end"><span class="amount">${eur(x.price)}</span><span class="svc-next ${x.soon ? "is-soon" : ""}">${x.soon ? "Tomorrow" : x.next}</span></div>
           ${ic("chev", "chev")}
         </a>`).join("")}
       </div>
@@ -214,11 +214,15 @@ const GATE = P === "ios" ? "Face ID" : P === "android" ? "Fingerprint" : "Confir
 const DOTS = "•".repeat(12);
 function accountBody(x = ACC) {
   const code = x.id === "netflix" ? NOW_ITEMS.code : null;
-  return `<div class="detail-head acc-head">
-      ${mono(x.mono, x.tone)}
-      <h1 class="title2">${x.name}</h1>
-      <p class="subhead">${x.plan} · ${eur(x.price)} / month</p>
-    </div>
+  return `<section class="pass" aria-label="${x.name} subscription">
+      <div class="pass-mark" aria-hidden="true">${logo(x.id, 220, "pass-ghost")}</div>
+      <div class="pass-top">${logo(x.id, 52)}<span class="pass-plan">${x.plan}</span></div>
+      <h1 class="pass-name">${x.name}</h1>
+      <div class="pass-row">
+        <div><span class="pass-k">Every month</span><strong class="pass-v" data-roll-amount aria-label="${eur(x.price)}"><span>${eur(x.price)}</span></strong></div>
+        <div><span class="pass-k">Next payment</span><strong class="pass-v">${x.soon ? "Tomorrow" : x.next}</strong></div>
+      </div>
+    </section>
     <section aria-labelledby="login-${x.id}">
       <h2 class="section-label" id="login-${x.id}">Login <span class="footnote">${ic("lock", "lock-ic")}Only on your devices</span></h2>
       <div class="group cred-group">
@@ -247,8 +251,8 @@ function accountBody(x = ACC) {
       <h2 class="section-label" id="sub-${x.id}">Subscription</h2>
       <div class="group facts">
         <div class="row"><span class="k">Plan</span><span class="v">${x.plan}</span></div>
-        <div class="row"><span class="k">Price</span><span class="v">${eur(x.price)} / month</span></div>
         <div class="row"><span class="k">Next payment</span><span class="v">${x.soon ? "Tomorrow, " : ""}${x.next}</span></div>
+        <div class="row"><span class="k">Per year</span><span class="v">${eur(x.price * 12)}</span></div>
         <div class="row"><span class="k">Member since</span><span class="v">${x.since}</span></div>
       </div>
     </section>
@@ -293,8 +297,8 @@ function supportBody() {
     <section aria-labelledby="reqs">
       <h2 class="section-label" id="reqs">Your requests</h2>
       <div class="group">
-        <a class="row row-link ${P === "web" && S === "setup" && STATE !== "ready" ? "is-selected" : ""}" href="${link("setup")}">${mono("H", "plum")}<div class="row-main"><div class="row-title">HBO Max</div><div class="row-sub">Setting up</div></div><div class="row-end"><span class="tag tag-warn">4:12 left</span></div>${ic("chev", "chev")}</a>
-        <a class="row row-link ${P === "web" && STATE === "ready" ? "is-selected" : ""}" href="${link("setup")}&state=ready">${mono("N", "rose")}<div class="row-main"><div class="row-title">Netflix</div><div class="row-sub">New account ready</div></div><div class="row-end"><span class="tag tag-ok">${ic("check")}Ready</span></div>${ic("chev", "chev")}</a>
+        <a class="row row-link ${P === "web" && S === "setup" && STATE !== "ready" ? "is-selected" : ""}" href="${link("setup")}">${logo("HBO Max")}<div class="row-main"><div class="row-title">HBO Max</div><div class="row-sub">Setting up</div></div><div class="row-end"><span class="tag tag-warn">4:12 left</span></div>${ic("chev", "chev")}</a>
+        <a class="row row-link ${P === "web" && STATE === "ready" ? "is-selected" : ""}" href="${link("setup")}&state=ready">${logo("Netflix")}<div class="row-main"><div class="row-title">Netflix</div><div class="row-sub">New account ready</div></div><div class="row-end"><span class="tag tag-ok">${ic("check")}Ready</span></div>${ic("chev", "chev")}</a>
       </div>
     </section>
     <section aria-labelledby="more">
@@ -310,7 +314,7 @@ function requestBody() {
   return `<div class="req-head"><h1 class="title2">New streaming account</h1><p class="subhead">Two quick questions. We handle the rest.</p></div>
     <section aria-labelledby="q1">
       <h2 class="section-label" id="q1">Which service?</h2>
-      <div class="svc-grid" data-pick="svc">${STREAMERS.map((x, i) => `<button class="svc" aria-pressed="${FILLED && i === 0}">${mono(x.m, x.t)}<span>${x.n}</span></button>`).join("")}</div>
+      <div class="svc-grid" data-pick="svc">${STREAMERS.map((x, i) => `<button class="svc brand-scope" style="${brandVars(x.n)}" aria-pressed="${FILLED && i === 0}">${logo(x.n, 44)}<span>${x.n}</span></button>`).join("")}</div>
     </section>
     <section aria-labelledby="q2">
       <h2 class="section-label" id="q2">What went wrong?</h2>
@@ -327,10 +331,10 @@ function requestBody() {
 }
 
 function setupBody() {
-  const ready = SETUP.left <= 0, svc = STATE === "ready" ? ["Netflix", "N", "rose"] : ["HBO Max", "H", "plum"];
+  const ready = SETUP.left <= 0, svc = [setupSvc()];
   const C = 2 * Math.PI * 86;
   return `<section class="hero setup-hero" aria-label="Setup progress">
-      <div class="hero-from">${mono(svc[1], svc[2])} ${svc[0]} · New account</div>
+      <div class="hero-from">${logo(svc[0], 26)} ${svc[0]} · New account</div>
       <div class="ring-wrap">
         <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="ring-track" cx="100" cy="100" r="86"/><circle class="ring-live" id="ringLive" cx="100" cy="100" r="86" stroke-dasharray="${C}" stroke-dashoffset="${C * (SETUP.left / SETUP.total)}"/></svg>
         <div class="ring-text"><strong id="setupLeft" class="${ready ? "is-ready" : ""}">${ready ? "Ready" : mmss(SETUP.left)}</strong><span id="setupLabel">${ready ? "All set" : "until it's ready"}</span></div>
@@ -352,6 +356,12 @@ function emptyBody() {
       ${addressChip(false)}
     </div>`;
 }
+
+/* Service colour: the account page and a service's setup take on that service's colour. */
+const setupSvc = () => (STATE === "ready" ? "Netflix" : "HBO Max");
+const scopeName = () => (S === "account" ? ACC.id : S === "setup" ? setupSvc() : "");
+const scopeCls = () => (scopeName() ? "brand-scope brand-wash" : "");
+const scopeVars = () => (scopeName() ? brandVars(scopeName()) : "");
 
 /* ---------- Navigation ---------- */
 const TABS = [["inbox", "Inbox", "inbox"], ["services", "Services", "services"], ["support", "Support", "support"]];
@@ -394,7 +404,7 @@ function iosShell() {
   const pushed = PUSHED.includes(S), b = BACK[S];
   const nav = !pushed ? `<div class="ios-title"><h1 class="large-title">${titleFor(S)}</h1><a class="avatar" aria-label="Profile and address" href="${link("address")}" style="text-decoration:none">A</a></div>`
     : `<div class="ios-nav"><a class="back" href="${link(b[0])}" style="text-decoration:none">${S === "request" ? "" : ic("back")} ${b[1]}</a>${S === "address" ? '<span class="headline" style="position:absolute;left:50%;transform:translateX(-50%)">Address</span>' : ""}</div>`;
-  return `<div class="phone ios ${S === "request" ? "no-tabs" : ""}">${statusBar(false)}${nav}
+  return `<div class="phone ios ${S === "request" ? "no-tabs" : ""} ${scopeCls()}" style="${scopeVars()}">${statusBar(false)}${nav}
     <div class="page" ${pushed ? 'style="padding-top:12px"' : ""}>${bodyFor(S)}</div>
     ${S === "request" ? '<div class="home-ind"></div>' : tabs}</div>`;
 }
@@ -410,7 +420,7 @@ function androidShell() {
     body = `<div style="padding:0 16px 14px">${addressChip(false)}</div>${nowCard()}
       <div class="page float-card" style="margin-top:24px">${todayGroup()}</div>`;
   } else body = `<div class="page" style="padding-top:${isDetail ? 16 : 4}px">${bodyFor(S)}</div>`;
-  return `<div class="phone android ${S === "request" ? "no-tabs" : ""}">${statusBar(false)}${bar}${body}${S === "request" ? '<div class="gesture"></div>' : nav}</div>`;
+  return `<div class="phone android ${S === "request" ? "no-tabs" : ""} ${scopeCls()}" style="${scopeVars()}">${statusBar(false)}${bar}${body}${S === "request" ? '<div class="gesture"></div>' : nav}</div>`;
 }
 
 function webShell() {
@@ -432,10 +442,10 @@ function webShell() {
     list = `<div class="listcol-head"><h1 class="title2">Inbox</h1></div>`; detail = emptyBody();
   } else if (tabOf(S) === "support") {
     list = `<div class="listcol-head"><h1 class="title2">Support</h1></div>${supportBody()}`;
-    detail = S === "setup" ? setupBody() : S === "address" ? addressBody() : requestBody();
+    detail = S === "setup" ? `<div class="brand-scope" style="${brandVars(setupSvc())}">${setupBody()}</div>` : S === "address" ? addressBody() : requestBody();
   } else if (tabOf(S) === "services") {
     list = `<div class="listcol-head"><h1 class="title2">Services</h1></div>${servicesBody()}`;
-    detail = `<div id="accDetail">${accountBody(ACC)}</div>`;
+    detail = `<div id="accDetail" class="brand-scope" style="${brandVars(ACC.id)}">${accountBody(ACC)}</div>`;
   }
   return `<div class="web s-${S}">
     <aside class="side">
@@ -626,7 +636,9 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   const x = SERVICES.find((s) => s.id === row.dataset.account);
   document.querySelectorAll("[data-account]").forEach((r) => { r.classList.toggle("is-selected", r === row); r === row ? r.setAttribute("aria-current", "true") : r.removeAttribute("aria-current"); });
+  holder.setAttribute("style", brandVars(x.id));
   holder.innerHTML = accountBody(x);
+  holder.querySelectorAll("[data-roll-amount] > span").forEach((g) => Motion.roll(g, g.textContent, { from: 0, offset: 120 }));
   holder.querySelectorAll(":scope > *").forEach((el, i) => { if (Motion.calm) return; el.style.animationDelay = i * 40 + "ms"; el.classList.add("enter"); el.addEventListener("animationend", () => el.classList.remove("enter"), { once: true }); });
   history.replaceState(null, "", link("account") + "&svc=" + x.id);
 });
@@ -641,5 +653,6 @@ document.addEventListener("click", (e) => {
 document.querySelectorAll(".now-slide:first-child [data-roll] > span, .now-slide:first-child [data-roll-amount] > span").forEach((g, i) => Motion.roll(g, g.textContent, { from: 0, offset: 120 + i * 160 }));
 const total = document.getElementById("total");
 if (total) Motion.roll(total, total.textContent, { from: 0, offset: 150, stagger: 40 });
+document.querySelectorAll(".pass [data-roll-amount] > span").forEach((g) => Motion.roll(g, g.textContent, { from: 0, offset: 160 }));
 
 Motion.init();
