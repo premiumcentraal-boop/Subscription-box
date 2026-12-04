@@ -1,5 +1,5 @@
 /* Subbox — one shared renderer for web, iOS and Android mock-ups.
-   URL: app.html?p=ios|android|web&s=inbox|detail|services|address|empty&theme=dark&state=copied|expiring
+   URL: app.html?p=ios|android|web&s=inbox|detail|services|account&svc=<id>|address|empty&theme=dark&state=copied|expiring
    Sample data is fictional. */
 
 const Q = new URLSearchParams(location.search);
@@ -13,25 +13,29 @@ const ADDRESS = `${ME.local}@${ME.domain}`;
 
 
 const NEEDS = [
-  { id: "c1", service: "Cloudnote", mono: "C", tone: "slate", title: "Confirm your email", sub: "Finish creating your account", time: "14 min" },
-  { id: "c2", service: "FreshCrate", mono: "F", tone: "sage", title: "Verify new account", sub: "Link valid for 23 hours", time: "1 h" },
+  { id: "c1", service: "Prime Video", mono: "P", tone: "slate", title: "Confirm your email", sub: "Finish creating your account", time: "14 min" },
+  { id: "c2", service: "Apple TV+", mono: "A", tone: "sage", title: "Verify new account", sub: "Link valid for 23 hours", time: "1 h" },
 ];
 const TODAY = [
-  { service: "Melodia", mono: "M", tone: "plum", title: "Melodia", sub: "Renews tomorrow", amount: "€10.99", tag: ["warn", "Tomorrow"] },
-  { service: "Gymflow", mono: "G", tone: "sand", title: "Gymflow", sub: "Payment received", amount: "€34.00", time: "09:12" },
-  { service: "Pixelpay", mono: "P", tone: "clay", title: "Pixelpay", sub: "Login code · expired", time: "Yesterday" },
+  { service: "Spotify", mono: "S", tone: "sage", title: "Spotify", sub: "Renews tomorrow", amount: "€13.99", tag: ["warn", "Tomorrow"] },
+  { service: "Videoland", mono: "V", tone: "clay", title: "Videoland", sub: "Payment received", amount: "€11.99", time: "09:12" },
+  { service: "Disney+", mono: "D", tone: "slate", title: "Disney+", sub: "Login code · expired", time: "Yesterday" },
 ];
+/* Netherlands list prices, December 2026 (comparison sites; verify on each service before launch).
+   Logins are fictional. Each account uses its own Subbox address. Sorted by next payment. */
 const SERVICES = [
-  { name: "Gymflow", mono: "G", tone: "sand", price: 34.0, when: "Renews 2 Jan", color: "var(--wine-800)" },
-  { name: "Streamly", mono: "S", tone: "rose", price: 13.99, when: "Renews 18 Dec", color: "var(--wine-600)" },
-  { name: "Melodia", mono: "M", tone: "plum", price: 10.99, when: "Renews tomorrow", soon: true, color: "var(--wine-400)" },
-  { name: "Cloudnote", mono: "C", tone: "slate", price: 4.99, when: "Renews 21 Dec", color: "var(--wine-300)" },
-  { name: "FreshCrate", mono: "F", tone: "sage", price: 0, when: "Free trial ends 11 Dec", trial: true, color: "var(--wine-200)" },
+  { id: "spotify", name: "Spotify", mono: "S", tone: "sage", plan: "Premium Individual", price: 13.99, next: "5 Dec", when: "Renews tomorrow", soon: true, since: "January 2022", pw: "tide-Kx4-lantern", color: "var(--wine-800)" },
+  { id: "videoland", name: "Videoland", mono: "V", tone: "clay", plan: "Plus", price: 11.99, next: "9 Dec", when: "Renews 9 Dec", since: "June 2024", pw: "Pq8-mosaic-harbor", color: "var(--wine-600)" },
+  { id: "netflix", name: "Netflix", mono: "N", tone: "rose", plan: "Standard", price: 15.99, next: "18 Dec", when: "Renews 18 Dec", since: "March 2023", pw: "Vk7-rumba-Q2tide", profile: "Alex", color: "var(--wine-500)" },
+  { id: "disney", name: "Disney+", mono: "D", tone: "slate", plan: "Standard", price: 10.99, next: "22 Dec", when: "Renews 22 Dec", since: "November 2024", pw: "orbit-9Lm-cedar", profile: "Alex", color: "var(--wine-300)" },
+  { id: "hbomax", name: "HBO Max", mono: "H", tone: "plum", plan: "Premium", price: 16.99, next: "2 Jan", when: "Renews 2 Jan", since: "July 2025", pw: "Hn3-velvet-quarry", profile: "Alex", color: "var(--wine-200)" },
 ];
+const svcAddr = (x) => `${ME.local}.${x.id}@${ME.domain}`;
+const ACC = SERVICES.find((x) => x.id === Q.get("svc")) || SERVICES.find((x) => x.id === "netflix");
 
 const STREAMERS = [
-  { n: "Streamly", m: "S", t: "rose" }, { n: "Cinevo", m: "C", t: "slate" }, { n: "Melodia", m: "M", t: "plum" },
-  { n: "Kidstream", m: "K", t: "sage" }, { n: "Arena TV", m: "A", t: "sand" }, { n: "Other", m: "+", t: "clay" },
+  { n: "Netflix", m: "N", t: "rose" }, { n: "Disney+", m: "D", t: "slate" }, { n: "HBO Max", m: "H", t: "plum" },
+  { n: "Videoland", m: "V", t: "clay" }, { n: "Prime Video", m: "P", t: "sand" }, { n: "Other", m: "+", t: "sage" },
 ];
 const REASONS = [
   "I can't sign in anymore", "The login code never arrives", "Account locked or suspended",
@@ -62,6 +66,9 @@ const I = {
   support: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5M14.5 14.5 18 18M18 6l-3.5 3.5M9.5 14.5 6 18"/>',
   tv: '<rect x="3.5" y="6" width="17" height="12" rx="3"/><path d="m9 3 3 3 3-3M12 10v4M10 12h4"/>',
   chat: '<path d="M5 18.5V7.5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.5z"/>',
+  eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M4 4l16 16"/><path d="M9.9 5.8A9.9 9.9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.3 7.4A16.6 16.6 0 0 0 2.5 12S6 18.5 12 18.5a9.4 9.4 0 0 0 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
 };
 const ic = (n, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const mono = (m, t) => `<span class="mono m-${t}" aria-hidden="true">${m}</span>`;
@@ -78,13 +85,13 @@ function addressChip(glass) {
    source line · one big thing · one fact · time left (if it expires) · one button */
 const LONG = (sec) => (sec >= 3600 ? Math.round(sec / 3600) + " h" : mmss(sec));
 const NOW_ITEMS = {
-  code: { id: "code", type: "code", service: "Streamly", mono: "S", tone: "rose", kind: "Sign-in code", fact: "2 min ago · sent to " + ADDRESS, code: "482913", total: 600, left: STATE === "expiring" || Q.get("latest") === "expiring" ? 48 : 462 },
-  confirm: { id: "c1", type: "confirm", service: "Cloudnote", mono: "C", tone: "slate", kind: "Confirm email", title: "Confirm your email", fact: "14 min ago · finishes your sign-up", total: 86400, left: 82800, action: "Confirm email" },
-  verify: { id: "c2", type: "confirm", service: "FreshCrate", mono: "F", tone: "sage", kind: "Verify account", title: "Verify your new account", fact: "1 h ago · one tap, no email needed", total: 86400, left: 79200, action: "Verify account" },
-  login: { id: "login", type: "login", service: "Streamly", mono: "S", tone: "rose", kind: "New account", title: "Your new login is ready", fact: "Set up 3 min ago · routed to " + ADDRESS, action: "Request login" },
-  payment: { id: "pay", type: "amount", service: "Gymflow", mono: "G", tone: "sand", kind: "Payment received", amount: "€34.00", fact: "Today, 09:12 · monthly membership", action: "View receipt" },
-  renewal: { id: "renew", type: "amount", service: "Melodia", mono: "M", tone: "plum", kind: "Renews tomorrow", amount: "€10.99", fact: "Charged on 5 Dec · Family plan", action: "Review plan" },
-  expired: { id: "exp", type: "code", service: "Pixelpay", mono: "P", tone: "clay", kind: "Login code", fact: "Arrived 12 min ago", code: "771204", total: 600, left: 0 },
+  code: { id: "code", type: "code", service: "Netflix", mono: "N", tone: "rose", kind: "Sign-in code", fact: "2 min ago · sent to " + ADDRESS, code: "482913", total: 600, left: STATE === "expiring" || Q.get("latest") === "expiring" ? 48 : 462 },
+  confirm: { id: "c1", type: "confirm", service: "Prime Video", mono: "P", tone: "slate", kind: "Confirm email", title: "Confirm your email", fact: "14 min ago · finishes your sign-up", total: 86400, left: 82800, action: "Confirm email" },
+  verify: { id: "c2", type: "confirm", service: "Apple TV+", mono: "A", tone: "sage", kind: "Verify account", title: "Verify your new account", fact: "1 h ago · one tap, no email needed", total: 86400, left: 79200, action: "Verify account" },
+  login: { id: "login", type: "login", service: "Netflix", mono: "N", tone: "rose", kind: "New account", title: "Your new login is ready", fact: "Set up 3 min ago · routed to " + ADDRESS, action: "Request login" },
+  payment: { id: "pay", type: "amount", service: "Videoland", mono: "V", tone: "clay", kind: "Payment received", amount: "€11.99", fact: "Today, 09:12 · Plus, monthly", action: "View receipt" },
+  renewal: { id: "renew", type: "amount", service: "Spotify", mono: "S", tone: "sage", kind: "Renews tomorrow", amount: "€13.99", fact: "Charged on 5 Dec · Premium Individual", action: "Review plan" },
+  expired: { id: "exp", type: "code", service: "Disney+", mono: "D", tone: "slate", kind: "Login code", fact: "Arrived 12 min ago", code: "771204", total: 600, left: 0 },
   clear: { id: "clear", type: "clear", kind: "", title: "All caught up", fact: "New codes and links land here first" },
 };
 const LATEST = Q.get("latest") === "expiring" ? "code" : Q.get("latest");
@@ -173,7 +180,7 @@ function detailBody() {
     </div>
     <button class="btn btn-accent btn-block" data-confirm-big>${ic("check")} Confirm email</button>
     <div class="group facts">
-      <div class="row"><span class="k">From</span><span class="v">no-reply@cloudnote.example</span></div>
+      <div class="row"><span class="k">From</span><span class="v">no-reply@primevideo.example</span></div>
       <div class="row"><span class="k">Sent to</span><span class="v">${ADDRESS}</span></div>
       <div class="row"><span class="k">Link valid</span><span class="v">23 hours</span></div>
     </div>
@@ -183,23 +190,72 @@ function detailBody() {
 }
 
 function servicesBody() {
-  const total = SERVICES.reduce((a, s) => a + s.price, 0);
+  const total = SERVICES.reduce((a, x) => a + x.price, 0);
   return `<div class="total">
       <p class="subhead">Every month</p>
       <p class="big"><span id="total">${eur(total)}</span><small>/ month</small></p>
-      <div class="bar" aria-hidden="true">${SERVICES.filter((s) => s.price).map((s) => `<span style="flex:${s.price};background:${s.color}"></span>`).join("")}</div>
-      <p class="footnote" style="margin-top:8px">5 services · next payment tomorrow</p>
+      <div class="bar" aria-hidden="true">${SERVICES.map((x) => `<span style="flex:${x.price};background:${x.color}"></span>`).join("")}</div>
+      <p class="footnote" style="margin-top:8px">${SERVICES.length} services · Spotify renews tomorrow</p>
     </div>
     <section aria-labelledby="svc">
-      <h2 class="section-label" id="svc">Your services</h2>
-      <div class="group">${SERVICES.map((s) => `
-        <button class="row row-link">${mono(s.mono, s.tone)}
-          <div class="row-main"><div class="row-title">${s.name}</div><div class="row-sub">${s.when}</div></div>
-          <div class="row-end"><span class="amount">${s.trial ? "Free" : eur(s.price)}</span>${s.soon ? '<span class="tag tag-warn">Tomorrow</span>' : s.trial ? '<span class="tag tag-ok">Trial</span>' : ""}</div>
+      <h2 class="section-label" id="svc">Your services <span class="footnote">By next payment</span></h2>
+      <div class="group">${SERVICES.map((x) => `
+        <a class="row row-link ${P === "web" && tabOf(S) === "services" && x === ACC ? "is-selected" : ""}" href="${link("account")}&svc=${x.id}" data-account="${x.id}" ${P === "web" && x === ACC ? 'aria-current="true"' : ""}>${mono(x.mono, x.tone)}
+          <div class="row-main"><div class="row-title">${x.name}</div><div class="row-sub">${x.plan}${x.soon ? "" : " · " + x.next}</div></div>
+          <div class="row-end"><span class="amount">${eur(x.price)}</span>${x.soon ? '<span class="tag tag-warn">Tomorrow</span>' : ""}</div>
           ${ic("chev", "chev")}
-        </button>`).join("")}
+        </a>`).join("")}
       </div>
     </section>`;
+}
+
+/* Account: the login first (email + password, copy each), then the subscription facts. */
+const GATE = P === "ios" ? "Face ID" : P === "android" ? "Fingerprint" : "Confirm it's you";
+const DOTS = "•".repeat(12);
+function accountBody(x = ACC) {
+  const code = x.id === "netflix" ? NOW_ITEMS.code : null;
+  return `<div class="detail-head acc-head">
+      ${mono(x.mono, x.tone)}
+      <h1 class="title2">${x.name}</h1>
+      <p class="subhead">${x.plan} · ${eur(x.price)} / month</p>
+    </div>
+    <section aria-labelledby="login-${x.id}">
+      <h2 class="section-label" id="login-${x.id}">Login <span class="footnote">${ic("lock", "lock-ic")}Only on your devices</span></h2>
+      <div class="group cred-group">
+        <div class="row cred">
+          <div class="row-main"><div class="cred-k">Email</div><div class="cred-v">${svcAddr(x)}</div></div>
+          <button class="icon-btn cred-btn" data-copy="${svcAddr(x)}" data-msg="Email copied" aria-label="Copy email">${ic("copy")}</button>
+        </div>
+        <div class="row cred">
+          <div class="row-main"><div class="cred-k">Password</div><div class="cred-v pw" data-pw="${x.pw}" aria-label="Password hidden">${DOTS}</div></div>
+          <button class="icon-btn cred-btn" data-reveal aria-pressed="false" aria-label="Show password">${ic("eye")}</button>
+          <button class="icon-btn cred-btn" data-copy="${x.pw}" data-msg="Password copied" aria-label="Copy password">${ic("copy")}</button>
+        </div>
+        ${x.profile ? `<div class="row cred"><div class="row-main"><div class="cred-k">Profile</div><div class="cred-v">${x.profile}</div></div></div>` : ""}
+      </div>
+      <p class="footnote cred-note">${{ ios: "Face ID unlocks the password.", android: "Your fingerprint unlocks the password." }[P] || "Confirm it's you to see the password."} It hides again after 30 seconds.</p>
+    </section>
+    ${code ? `<section aria-labelledby="code-${x.id}">
+      <h2 class="section-label" id="code-${x.id}">Sign-in code</h2>
+      <div class="group"><div class="row">
+        <span class="req-mini">${ic("lock")}</span>
+        <div class="row-main"><div class="row-title code-inline">${code.code.slice(0, 3)} ${code.code.slice(3)}</div><div class="row-sub">Arrived 2 min ago</div></div>
+        <button class="btn btn-soft" data-copy="${code.code}" data-msg="Code copied" data-done="Copied">Copy</button>
+      </div></div>
+    </section>` : ""}
+    <section aria-labelledby="sub-${x.id}">
+      <h2 class="section-label" id="sub-${x.id}">Subscription</h2>
+      <div class="group facts">
+        <div class="row"><span class="k">Plan</span><span class="v">${x.plan}</span></div>
+        <div class="row"><span class="k">Price</span><span class="v">${eur(x.price)} / month</span></div>
+        <div class="row"><span class="k">Next payment</span><span class="v">${x.soon ? "Tomorrow, " : ""}${x.next}</span></div>
+        <div class="row"><span class="k">Member since</span><span class="v">${x.since}</span></div>
+      </div>
+    </section>
+    <div class="group">
+      <button class="row row-link"><span class="req-mini">${ic("mail")}</span><span class="row-main row-title" style="font-weight:500">All ${x.name} emails</span>${ic("chev", "chev")}</button>
+      <a class="row row-link" href="${link("request")}"><span class="req-mini">${ic("support")}</span><div class="row-main"><div class="row-title" style="font-weight:500">Login not working?</div><div class="row-sub">Get a new account in about 5 minutes</div></div>${ic("chev", "chev")}</a>
+    </div>`;
 }
 
 function addressBody() {
@@ -223,7 +279,7 @@ function addressBody() {
       </ol></div>
     </section>
     <div class="group">
-      <div class="row"><div class="row-main"><div class="row-title">A new address per service</div><div class="row-sub">alex.streamly@subbox.mail</div></div><button class="toggle" role="switch" aria-checked="true" aria-label="A new address per service"></button></div>
+      <div class="row"><div class="row-main"><div class="row-title">A new address per service</div><div class="row-sub">alex.netflix@subbox.mail</div></div><button class="toggle" role="switch" aria-checked="true" aria-label="A new address per service"></button></div>
     </div>`;
 }
 
@@ -237,8 +293,8 @@ function supportBody() {
     <section aria-labelledby="reqs">
       <h2 class="section-label" id="reqs">Your requests</h2>
       <div class="group">
-        <a class="row row-link ${P === "web" && S === "setup" && STATE !== "ready" ? "is-selected" : ""}" href="${link("setup")}">${mono("M", "plum")}<div class="row-main"><div class="row-title">Melodia</div><div class="row-sub">Setting up</div></div><div class="row-end"><span class="tag tag-warn">4:12 left</span></div>${ic("chev", "chev")}</a>
-        <a class="row row-link ${P === "web" && STATE === "ready" ? "is-selected" : ""}" href="${link("setup")}&state=ready">${mono("S", "rose")}<div class="row-main"><div class="row-title">Streamly</div><div class="row-sub">New account ready</div></div><div class="row-end"><span class="tag tag-ok">${ic("check")}Ready</span></div>${ic("chev", "chev")}</a>
+        <a class="row row-link ${P === "web" && S === "setup" && STATE !== "ready" ? "is-selected" : ""}" href="${link("setup")}">${mono("H", "plum")}<div class="row-main"><div class="row-title">HBO Max</div><div class="row-sub">Setting up</div></div><div class="row-end"><span class="tag tag-warn">4:12 left</span></div>${ic("chev", "chev")}</a>
+        <a class="row row-link ${P === "web" && STATE === "ready" ? "is-selected" : ""}" href="${link("setup")}&state=ready">${mono("N", "rose")}<div class="row-main"><div class="row-title">Netflix</div><div class="row-sub">New account ready</div></div><div class="row-end"><span class="tag tag-ok">${ic("check")}Ready</span></div>${ic("chev", "chev")}</a>
       </div>
     </section>
     <section aria-labelledby="more">
@@ -271,7 +327,7 @@ function requestBody() {
 }
 
 function setupBody() {
-  const ready = SETUP.left <= 0, svc = STATE === "ready" ? ["Streamly", "S", "rose"] : ["Melodia", "M", "plum"];
+  const ready = SETUP.left <= 0, svc = STATE === "ready" ? ["Netflix", "N", "rose"] : ["HBO Max", "H", "plum"];
   const C = 2 * Math.PI * 86;
   return `<section class="hero setup-hero" aria-label="Setup progress">
       <div class="hero-from">${mono(svc[1], svc[2])} ${svc[0]} · New account</div>
@@ -299,19 +355,20 @@ function emptyBody() {
 
 /* ---------- Navigation ---------- */
 const TABS = [["inbox", "Inbox", "inbox"], ["services", "Services", "services"], ["support", "Support", "support"]];
-const tabOf = (s) => (s === "detail" || s === "empty" ? "inbox" : ["request", "setup", "address", "support"].includes(s) ? "support" : s);
-function link(s) { const q = new URLSearchParams(location.search); q.set("s", s); q.delete("state"); return "?" + q.toString(); }
+const tabOf = (s) => (s === "detail" || s === "empty" ? "inbox" : s === "account" ? "services" : ["request", "setup", "address", "support"].includes(s) ? "support" : s);
+function link(s) { const q = new URLSearchParams(location.search); q.set("s", s); q.delete("state"); q.delete("svc"); return "?" + q.toString(); }
 
 const statusBar = (onHero) => P === "android"
   ? `<div class="status ${onHero ? "on-hero" : ""}"><span>9:41</span><span class="sig"><svg viewBox="0 0 18 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V0h-2z"/></svg><svg viewBox="0 0 24 12"><rect x="0" y="1" width="20" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="3" width="13" height="6" rx="1"/></svg></span></div>`
   : `<div class="status ${onHero ? "on-hero" : ""}"><span>9:41</span><span class="sig"><svg viewBox="0 0 18 12"><path d="M1 11h3V8H1zm4.5 0h3V5.5h-3zM10 11h3V3h-3zm4.5 0h3V0h-3z"/></svg><svg viewBox="0 0 26 12"><rect x=".7" y=".7" width="22" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="2.5" y="2.5" width="16" height="7" rx="1.8"/><path d="M24.3 4.2v3.6a1.9 1.9 0 0 0 0-3.6z" opacity=".5"/></svg></span></div>`;
 
-function titleFor(s) { return { inbox: "Inbox", empty: "Inbox", services: "Services", address: "Address", detail: "Cloudnote", support: "Support", request: "New account", setup: STATE === "ready" ? "Streamly" : "Melodia" }[s]; }
-const PUSHED = ["detail", "request", "setup", "address"];
-const BACK = { detail: ["inbox", "Inbox"], request: ["support", "Cancel"], setup: ["support", "Support"], address: ["support", "Support"] };
+function titleFor(s) { return { inbox: "Inbox", empty: "Inbox", services: "Services", address: "Address", detail: "Prime Video", account: ACC.name, support: "Support", request: "New account", setup: STATE === "ready" ? "Netflix" : "HBO Max" }[s]; }
+const PUSHED = ["detail", "request", "setup", "address", "account"];
+const BACK = { detail: ["inbox", "Inbox"], request: ["support", "Cancel"], setup: ["support", "Support"], address: ["support", "Support"], account: ["services", "Services"] };
 
 function bodyFor(s) {
   if (s === "services") return servicesBody();
+  if (s === "account") return accountBody();
   if (s === "address") return addressBody();
   if (s === "detail") return detailBody();
   if (s === "empty") return emptyBody();
@@ -346,7 +403,7 @@ function androidShell() {
   const nav = `<nav class="navbar-android" aria-label="Navigation">${TABS.map(([k, l, i]) => `<button data-href="${link(k)}" ${tabOf(S) === k ? 'aria-current="page"' : ""}><span class="pill">${ic(i)}</span>${l}</button>`).join("")}</nav><div class="gesture"></div>`;
   const isDetail = PUSHED.includes(S);
   const bar = isDetail
-    ? `<div class="appbar"><a class="back" href="${link(BACK[S][0])}" aria-label="Back" style="color:inherit">${ic("arrowBack")}</a><h1>${titleFor(S)}</h1></div>`
+    ? `<div class="appbar"><a class="back" href="${link(BACK[S][0])}" aria-label="Back" style="color:inherit">${ic("arrowBack")}</a><h1>${S === "account" ? "" : titleFor(S)}</h1></div>`
     : `<div class="appbar"><h1>${titleFor(S)}</h1><button class="icon-btn" aria-label="Search">${ic("search")}</button><span class="avatar" aria-label="Profile" style="margin-right:8px">A</span></div>`;
   let body;
   if (S === "inbox") {
@@ -366,7 +423,7 @@ function webShell() {
     list = listInbox;
     detail = S === "detail" ? detailBody() : `<div id="webNow">${nowCard([NOW[0]])}</div>
       <div class="group facts">
-        <div class="row"><span class="k">From</span><span class="v" id="factFrom">security@streamly.example</span></div>
+        <div class="row"><span class="k">From</span><span class="v" id="factFrom">info@netflix.example</span></div>
         <div class="row"><span class="k">Received</span><span class="v">Today, 13:41</span></div>
         <div class="row"><span class="k">Sent to</span><span class="v">${ADDRESS}</span></div>
       </div>
@@ -376,13 +433,9 @@ function webShell() {
   } else if (tabOf(S) === "support") {
     list = `<div class="listcol-head"><h1 class="title2">Support</h1></div>${supportBody()}`;
     detail = S === "setup" ? setupBody() : S === "address" ? addressBody() : requestBody();
-  } else {
-    list = `<div class="listcol-head"><h1 class="title2">${titleFor(S)}</h1></div>${bodyFor(S)}`;
-    detail = S === "services"
-      ? `<div class="detail-head" style="margin-top:24px">${mono("M", "plum")}<p class="subhead">Melodia · Family plan</p><h2 class="title2">Renews tomorrow</h2><p class="subhead">€10.99 will be charged on 5 Dec.</p></div>
-         <div class="group facts"><div class="row"><span class="k">Started</span><span class="v">March 2025</span></div><div class="row"><span class="k">Paid this year</span><span class="v">€120.89</span></div><div class="row"><span class="k">Address used</span><span class="v">alex.melodia@subbox.mail</span></div></div>
-         <div class="group"><button class="row row-link"><span style="color:var(--label-2);display:grid">${ic("mail")}</span><span class="row-main row-title" style="font-weight:500">All Melodia emails</span>${ic("chev", "chev")}</button></div>`
-      : `<div class="empty" style="padding-top:64px"><div class="ring">${ic("link")}</div><h2 class="title3">Forwarding is on</h2><p class="subhead" style="margin:6px auto 0;max-width:32ch">Last forwarded email arrived 2 minutes ago from your Gmail.</p></div>`;
+  } else if (tabOf(S) === "services") {
+    list = `<div class="listcol-head"><h1 class="title2">Services</h1></div>${servicesBody()}`;
+    detail = `<div id="accDetail">${accountBody(ACC)}</div>`;
   }
   return `<div class="web s-${S}">
     <aside class="side">
@@ -512,7 +565,7 @@ document.addEventListener("click", (e) => {
   holder.querySelectorAll("[data-roll] > span, [data-roll-amount] > span").forEach((g, i) => Motion.roll(g, g.textContent, { from: 0, offset: i * 140 }));
   const it = NOW_ITEMS[row.dataset.select];
   if (it.total !== undefined && it.left > 0) { const t = holder.querySelector(".track i"); if (t) t.style.width = ((it.left / it.total) * 100).toFixed(2) + "%"; }
-  document.getElementById("factFrom").textContent = `no-reply@${(it.service || "subbox").toLowerCase()}.example`;
+  document.getElementById("factFrom").textContent = `no-reply@${(it.service || "subbox").toLowerCase().replace(/[^a-z]/g, "")}.example`;
 });
 
 /* Request login: the card turns into the new code, in place. */
@@ -531,6 +584,51 @@ document.addEventListener("click", (e) => {
     ns.querySelectorAll("[data-roll] > span").forEach((g, i) => Motion.roll(g, g.textContent, { from: 0, offset: i * 160 }));
     toast("Login code arrived");
   }, 900);
+});
+
+/* Password: a device check, then the characters decode in place. Hides again after 30 s. */
+const PW_CHARS = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789-";
+function setPw(btn, show) {
+  const v = btn.closest(".cred").querySelector(".pw"), real = v.dataset.pw;
+  clearTimeout(btn._hide);
+  btn.setAttribute("aria-pressed", String(show));
+  btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  btn.innerHTML = ic(show ? "eyeOff" : "eye");
+  v.classList.toggle("is-shown", show);
+  if (!show) { v.textContent = DOTS; v.setAttribute("aria-label", "Password hidden"); return; }
+  v.setAttribute("aria-label", real);
+  if (Motion.calm) v.textContent = real;
+  else {
+    const t0 = performance.now(), dur = 520;
+    (function frame(t) {
+      const k = Math.min(1, (t - t0) / dur), fixed = Math.floor(k * real.length);
+      v.textContent = real.split("").map((ch, i) => (i < fixed || ch === "-" ? ch : PW_CHARS[(Math.random() * PW_CHARS.length) | 0])).join("");
+      if (k < 1) requestAnimationFrame(frame); else v.textContent = real;
+    })(t0);
+  }
+  btn._hide = setTimeout(() => setPw(btn, false), 30000);
+}
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-reveal]");
+  if (!btn || btn._busy) return;
+  if (btn.getAttribute("aria-pressed") === "true") return setPw(btn, false);
+  const v = btn.closest(".cred").querySelector(".pw");
+  btn._busy = true; btn.setAttribute("aria-busy", "true");
+  v.classList.add("is-checking"); v.innerHTML = `<span class="spin" aria-hidden="true"></span>${GATE}`;
+  setTimeout(() => { btn._busy = false; btn.removeAttribute("aria-busy"); v.classList.remove("is-checking"); setPw(btn, true); }, Motion.calm ? 0 : 650);
+});
+
+/* Web: picking a service swaps the account pane in place. */
+document.addEventListener("click", (e) => {
+  const row = e.target.closest("[data-account]");
+  const holder = document.getElementById("accDetail");
+  if (!row || !holder || !holder.offsetParent) return; // narrow web: follow the link to the account page
+  e.preventDefault();
+  const x = SERVICES.find((s) => s.id === row.dataset.account);
+  document.querySelectorAll("[data-account]").forEach((r) => { r.classList.toggle("is-selected", r === row); r === row ? r.setAttribute("aria-current", "true") : r.removeAttribute("aria-current"); });
+  holder.innerHTML = accountBody(x);
+  holder.querySelectorAll(":scope > *").forEach((el, i) => { if (Motion.calm) return; el.style.animationDelay = i * 40 + "ms"; el.classList.add("enter"); el.addEventListener("animationend", () => el.classList.remove("enter"), { once: true }); });
+  history.replaceState(null, "", link("account") + "&svc=" + x.id);
 });
 
 /* Tabs: let the highlight glide before the page changes. */

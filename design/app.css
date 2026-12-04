@@ -210,6 +210,7 @@ h1, h2, h3, p { margin: 0; text-wrap: balance; }
   .web .webm-chip { display: inline-flex; }
   .side { order: -2; }
   .detailcol { order: -1; background: transparent; padding: 0 var(--s4); }
+  .web.s-services .detailcol { display: none; }
   .listcol { border: 0; padding-top: var(--s5); }
   .web .web-tabs { display: flex; }
   .web.s-inbox .detailcol .inner > .group, .web .kbd { display: none; }
@@ -419,3 +420,25 @@ a.row { color: inherit; text-decoration: none; }
 .ios .float-card { margin-top: var(--s5); }
 .now-slide { min-height: 272px; }
 .ios > .hero .now { background: none; box-shadow: none; }
+
+/* ---------- Account login (Services › service) ---------- */
+.acc-head { margin: var(--s2) 0 var(--s1); gap: var(--s1); }
+.acc-head .title2 { margin-top: var(--s2); }
+.section-label .lock-ic { width: 13px; height: 13px; stroke-width: 2; vertical-align: -2px; margin-right: 4px; }
+.cred { min-height: 68px; gap: var(--s1); padding-right: var(--s2); }
+.cred + .cred::before { left: var(--s4) !important; }
+.cred-k { font-size: var(--t-footnote); color: var(--label-2); }
+.cred-v { font-size: var(--t-body); font-weight: var(--w-medium); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.pw { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .08em; min-height: 1.4em; }
+.pw:not(.is-shown):not(.is-checking) { letter-spacing: .18em; color: var(--label-2); }
+.pw.is-checking { font-family: inherit; letter-spacing: 0; font-size: var(--t-subhead); color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.pw.is-checking .spin { width: 14px; height: 14px; }
+.pw.is-shown { color: var(--label); }
+.cred-btn { color: var(--accent); flex: none; }
+.cred-btn .icon { width: 20px; height: 20px; }
+.cred-btn.is-done { color: var(--success); }
+.cred-btn[aria-pressed="true"] { background: var(--accent-soft); }
+.cred-note { padding: var(--s2) var(--s1) 0; }
+.code-inline { font-variant-numeric: tabular-nums; letter-spacing: .04em; font-size: var(--t-body); }
+.android .acc-head .mono { border-radius: 50%; }
+#accDetail { display: flex; flex-direction: column; gap: var(--s6); }
