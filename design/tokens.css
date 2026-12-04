@@ -1,0 +1,102 @@
+/* Subbox design tokens — the single source of truth for web, iOS and Android.
+   Native apps mirror these values 1:1 (see design/tokens.json).
+   Fonts: OS system stack only (SF on Apple, Roboto on Android, Segoe on Windows). */
+
+:root {
+  /* ---- Burgundy range (brand) ---- */
+  --wine-950: #2A0A13;
+  --wine-900: #4A0F20;
+  --wine-800: #6E1229;
+  --wine-700: #8E1B3A;  /* brand / accent: actions + selected state only */
+  --wine-600: #A3243F;
+  --wine-500: #B8324F;
+  --wine-400: #C9506A;
+  --wine-300: #E87C91;
+  --wine-200: #F4C9D1;
+  --wine-100: #FBEDEF;
+  --wine-50:  #FDF6F7;
+
+  /* ---- Semantic roles (light) ---- */
+  --bg:            #F7F1F1;  /* grouped background, warm-tinted */
+  --surface:       #FFFFFF;
+  --surface-2:     #FBF7F7;
+  --label:         #1F1416;  /* 17.9:1 on surface */
+  --label-2:       #6B5A5E;  /* 6.5:1 on surface, 5.8:1 on bg */
+  --label-3:       #9C8B8F;  /* icons, placeholders — never body text */
+  --separator:     #EADFE1;
+  --accent:        var(--wine-700);   /* 8.9:1 on white */
+  --accent-soft:   var(--wine-100);
+  --accent-ink:    var(--wine-800);   /* text on accent-soft */
+  --on-accent:     #FFFFFF;
+  --strong:        var(--wine-950);   /* primary capsule button */
+  --on-strong:     #FFFFFF;
+  --success:       #1E7A46;  /* 5.3:1 */
+  --success-soft:  #E6F3EA;
+  --warning:       #9A5B00;  /* 5.4:1 */
+  --warning-soft:  #FBF0DE;
+
+  /* Signature hero gradient: wine → rose → blush (white text sits on the ≥5.8:1 zone) */
+  --hero: radial-gradient(120% 80% at 85% 0%, #F2A3B3 0%, transparent 55%),
+          linear-gradient(180deg, var(--wine-700) 0%, var(--wine-500) 52%, #E5899B 82%, #F6D6DC 100%);
+
+  /* ---- Type (Apple text styles, rem so user text size scales) ---- */
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --t-display:  3.5rem;    /* 56 — the code, tabular */
+  --t-large:    2.125rem;  /* 34/41 Large Title */
+  --t-title2:   1.375rem;  /* 22/28 */
+  --t-title3:   1.25rem;   /* 20/25 */
+  --t-body:     1.0625rem; /* 17/22 Body + Headline */
+  --t-callout:  1rem;      /* 16/21 */
+  --t-subhead:  0.9375rem; /* 15/20 */
+  --t-footnote: 0.8125rem; /* 13/18 */
+  --t-caption:  0.75rem;   /* 12/16 */
+  --w-regular: 400; --w-medium: 500; --w-semibold: 600; --w-bold: 700;
+
+  /* ---- Space (4-pt) ---- */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s14: 56px;
+
+  /* ---- Shape: fixed / capsule / concentric ---- */
+  --r-card: 28px;   /* hero + sheets on phone */
+  --r-group: 20px;  /* grouped list */
+  --r-tile: 14px;   /* monogram tile (concentric inside rows) */
+  --r-pill: 999px;  /* capsule */
+  --target: 44px;   /* minimum touch target */
+
+  /* ---- Depth ---- */
+  --shadow-1: 0 1px 2px rgba(42,10,19,.06), 0 4px 16px rgba(42,10,19,.06);
+  --shadow-2: 0 2px 6px rgba(42,10,19,.08), 0 18px 40px rgba(42,10,19,.12);
+  --glass: rgba(255,255,255,.72);
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --dur-1: 160ms; --dur-2: 260ms;
+}
+
+/* Dark: not an inversion — dimmer base, brighter labels, accent lifted for contrast */
+.theme-dark {
+  --bg:          #120B0D;
+  --surface:     #1E1416;
+  --surface-2:   #261A1D;
+  --label:       #F3ECED;  /* 16:1 */
+  --label-2:     #B3A3A6;  /* 7.7:1 */
+  --label-3:     #7D6D71;
+  --separator:   #33262A;
+  --accent:      #E87C91;  /* 6.9:1 on #1A1013 */
+  --accent-soft: #3A1520;
+  --accent-ink:  #F4C9D1;
+  --on-accent:   #2A0A13;
+  --strong:      #F3ECED;
+  --on-strong:   #2A0A13;
+  --success:     #5BC98A; --success-soft: #16291E;
+  --warning:     #E8A93F; --warning-soft: #2C2212;
+  --glass: rgba(30,20,22,.72);
+  --hero: radial-gradient(120% 80% at 85% 0%, #B8324F 0%, transparent 55%),
+          linear-gradient(180deg, #5C0F24 0%, #6E1229 50%, #3A1520 85%, #1E1416 100%);
+}
+
+@media (prefers-contrast: more) {
+  :root { --label-2: #4E3F43; --separator: #CDBFC2; --accent: var(--wine-800); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0ms; --dur-2: 0ms; }
+}

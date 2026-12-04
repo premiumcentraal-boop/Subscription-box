@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subbox — interface design</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  body { background: var(--bg); }
+  .board { max-width: 1480px; margin: 0 auto; padding: 56px 40px 96px; display: flex; flex-direction: column; gap: 72px; }
+  .intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: end; }
+  .intro h1 { font-size: 3rem; line-height: 1.08; font-weight: 700; max-width: 14ch; }
+  .intro p { font-size: 1.125rem; line-height: 1.5; color: var(--label-2); max-width: 46ch; }
+  h2.b { font-size: 1.5rem; font-weight: 700; margin-bottom: 6px; }
+  .lede { color: var(--label-2); font-size: 1rem; margin-bottom: 24px; max-width: 70ch; line-height: 1.45; }
+  .swatches { display: grid; grid-template-columns: repeat(11, 1fr); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-1); }
+  .sw { height: 120px; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; font-size: 12px; font-weight: 600; }
+  .sw span { font-weight: 400; opacity: .85; }
+  .roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+  .role { background: var(--surface); border-radius: 16px; padding: 16px; box-shadow: var(--shadow-1); font-size: 14px; display: flex; gap: 12px; align-items: center; }
+  .role i { width: 36px; height: 36px; border-radius: 10px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+  .role b { display: block; }
+  .role span { color: var(--label-2); font-size: 13px; }
+  .type { background: var(--surface); border-radius: 20px; padding: 24px 28px; box-shadow: var(--shadow-1); display: grid; grid-template-columns: 160px 1fr; row-gap: 14px; align-items: baseline; }
+  .type .k { color: var(--label-2); font-size: 13px; }
+  .row-devices { display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; }
+  .dev { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+  .dev figcaption { font-size: 14px; font-weight: 600; color: var(--label); }
+  .dev figcaption span { color: var(--label-2); font-weight: 400; }
+  figure { margin: 0; }
+  .row-devices.small { zoom: .74; gap: 32px; }
+  .iphone { width: 390px; height: 844px; border-radius: 56px; overflow: hidden; box-shadow: 0 0 0 10px #17100F, 0 0 0 11px #3A2E30, var(--shadow-2); position: relative; background: #fff; margin: 11px; }
+  .iphone::after { content: ""; position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 122px; height: 35px; border-radius: 20px; background: #000; z-index: 5; }
+  .pixel { width: 412px; height: 915px; border-radius: 40px; overflow: hidden; box-shadow: 0 0 0 9px #1C1A1B, 0 0 0 10px #3B3638, var(--shadow-2); position: relative; background: #fff; margin: 10px; }
+  .pixel::after { content: ""; position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 18px; height: 18px; border-radius: 50%; background: #000; z-index: 5; }
+  .browser { width: 100%; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-2); background: var(--surface); }
+  .browser .bar { height: 44px; background: #EFE8E9; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+  .browser .bar i { width: 12px; height: 12px; border-radius: 50%; background: #D9CCCE; }
+  .browser .url { margin-left: 16px; background: #fff; border-radius: 8px; padding: 5px 14px; font-size: 13px; color: var(--label-2); min-width: 320px; }
+  iframe { border: 0; width: 100%; height: 100%; display: block; }
+  .web-frame { height: 860px; }
+  .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .pr { background: var(--surface); border-radius: 20px; padding: 22px; box-shadow: var(--shadow-1); }
+  .pr h3 { font-size: 1.0625rem; margin-bottom: 6px; }
+  .pr p { color: var(--label-2); font-size: 15px; line-height: 1.45; }
+  @media (max-width: 900px) { .intro, .principles, .roles { grid-template-columns: 1fr; } .swatches { grid-template-columns: repeat(4,1fr); } }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <header class="intro">
+    <div>
+      <div class="brand" style="padding:0;margin-bottom:28px"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/></svg></span>Subbox</div>
+      <h1>Every code and confirmation in one calm box</h1>
+    </div>
+    <p>One address on our domain. Forward your mail to it, or sign up with it. Codes, confirmation links, receipts and renewals arrive as short cards you act on with one tap. The same design runs on the web, iPhone and Android.</p>
+  </header>
+
+  <section>
+    <h2 class="b">Inbox on every platform</h2>
+    <p class="lede">The newest code is the largest thing on screen, with its expiry and a single Copy button. Below it: what needs you, then today. Each platform uses its own navigation, but the content and order are the same.</p>
+    <div class="row-devices">
+      <figure class="dev"><div class="iphone"><iframe title="iPhone inbox" src="app.html?p=ios&s=inbox"></iframe></div><figcaption>iPhone <span>· Inbox</span></figcaption></figure>
+      <figure class="dev"><div class="pixel"><iframe title="Android inbox" src="app.html?p=android&s=inbox"></iframe></div><figcaption>Android <span>· Inbox</span></figcaption></figure>
+      <figure class="dev"><div class="iphone theme-dark-frame"><iframe title="iPhone inbox dark" src="app.html?p=ios&s=inbox&theme=dark"></iframe></div><figcaption>iPhone <span>· Dark appearance</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="b">Desktop web</h2>
+    <p class="lede">Sidebar holds your address and navigation. The list stays on the left and the selected item opens on the right. Below 900px wide the same page collapses into the phone layout.</p>
+    <div class="browser"><div class="bar"><i></i><i></i><i></i><span class="url">app.subbox.mail/inbox</span></div><div class="web-frame"><iframe title="Web inbox" src="app.html?p=web&s=inbox"></iframe></div></div>
+  </section>
+
+  <section>
+    <h2 class="b">Confirm, services and your address</h2>
+    <p class="lede">A confirmation email becomes one button. Services shows what you pay each month. Address explains forwarding in three steps. The confirmation code from Gmail arrives in the box too.</p>
+    <div class="row-devices small">
+      <figure class="dev"><div class="iphone"><iframe title="iPhone confirm" src="app.html?p=ios&s=detail"></iframe></div><figcaption>iPhone <span>· Confirm email</span></figcaption></figure>
+      <figure class="dev"><div class="iphone"><iframe title="iPhone services" src="app.html?p=ios&s=services"></iframe></div><figcaption>iPhone <span>· Services</span></figcaption></figure>
+      <figure class="dev"><div class="pixel"><iframe title="Android address" src="app.html?p=android&s=address"></iframe></div><figcaption>Android <span>· Address</span></figcaption></figure>
+      <figure class="dev"><div class="iphone"><iframe title="iPhone empty" src="app.html?p=ios&s=empty"></iframe></div><figcaption>iPhone <span>· First run</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="b">Burgundy range</h2>
+    <p class="lede">From deep wine to blush. Burgundy 700 is the one accent and is used only for actions and the selected state. Neutrals carry a slight warm tint. All text pairs meet 4.5:1; body and labels reach 6.5:1 or more.</p>
+    <div class="swatches">
+      <div class="sw" style="background:#2A0A13;color:#fff">950<span>#2A0A13</span></div>
+      <div class="sw" style="background:#4A0F20;color:#fff">900<span>#4A0F20</span></div>
+      <div class="sw" style="background:#6E1229;color:#fff">800<span>#6E1229</span></div>
+      <div class="sw" style="background:#8E1B3A;color:#fff">700 · accent<span>#8E1B3A</span></div>
+      <div class="sw" style="background:#A3243F;color:#fff">600<span>#A3243F</span></div>
+      <div class="sw" style="background:#B8324F;color:#fff">500<span>#B8324F</span></div>
+      <div class="sw" style="background:#C9506A;color:#2A0A13">400<span>#C9506A</span></div>
+      <div class="sw" style="background:#E87C91;color:#2A0A13">300<span>#E87C91</span></div>
+      <div class="sw" style="background:#F4C9D1;color:#2A0A13">200<span>#F4C9D1</span></div>
+      <div class="sw" style="background:#FBEDEF;color:#2A0A13">100<span>#FBEDEF</span></div>
+      <div class="sw" style="background:#FDF6F7;color:#2A0A13">50<span>#FDF6F7</span></div>
+    </div>
+    <div class="roles">
+      <div class="role"><i style="background:var(--hero)"></i><div><b>Code hero</b><span>700 → 500 → blush</span></div></div>
+      <div class="role"><i style="background:#2A0A13"></i><div><b>Primary button</b><span>950, white label 18:1</span></div></div>
+      <div class="role"><i style="background:#FBEDEF"></i><div><b>Soft action</b><span>100 with 800 label 11.9:1</span></div></div>
+      <div class="role"><i style="background:#F7F1F1"></i><div><b>Background</b><span>Warm grey #F7F1F1</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="b">Type</h2>
+    <p class="lede">The device's own system font: SF on Apple, Roboto on Android, Segoe on Windows. Sizes follow Apple's text styles in rem, so they scale with the user's text-size setting. Numbers are tabular, so the code and prices never jump.</p>
+    <div class="type">
+      <span class="k">Code · 56 semibold</span><span class="code" style="margin:0;color:var(--label)"><span>482</span><span>913</span></span>
+      <span class="k">Large title · 34 bold</span><span class="large-title">Inbox</span>
+      <span class="k">Title 2 · 22 bold</span><span class="title2">Confirm your email</span>
+      <span class="k">Headline · 17 semibold</span><span class="headline">Cloudnote</span>
+      <span class="k">Subhead · 15</span><span class="subhead">Finish creating your account</span>
+      <span class="k">Footnote · 13</span><span class="footnote">2 min ago</span>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="b">Principles</h2>
+    <div class="principles">
+      <div class="pr"><h3>One tap per job</h3><p>Copy a code, confirm a link, copy your address. Each is one button, and none needs the original email.</p></div>
+      <div class="pr"><h3>One warm moment</h3><p>The gradient appears only behind the newest code. Everything else is a quiet grouped list, with the accent kept for actions.</p></div>
+      <div class="pr"><h3>Same product, native feel</h3><p>A floating tab bar on iPhone, a navigation bar on Android, a sidebar on desktop. Content, order and tokens are shared.</p></div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
