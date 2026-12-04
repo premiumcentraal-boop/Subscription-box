@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subbox app showcase</title>
+<style>
+/* VOICE: calm product launch page, Apple keynote restraint; the app does the talking.
+   IDEA: a demo table at a product launch: the real app runs live on the device in front of you.
+   PICTURE: a live iPhone/Android/browser frame running the prototype, with a screen guide beside it.
+   COLOUR and TYPE: Subbox burgundy on warm white (night: deep wine-black); system SF stack like the app.
+   LAYOUT: modest title, then stage (device + guide), then states grid, service colours, desktop, notes. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F1F1,#110A0C);--card:light-dark(#fff,#1C1416);--ink:light-dark(#1F1416,#F6EEEF);--ink2:light-dark(#6B5A5E,#B9A9AD);--line:light-dark(#EADFE1,#2E2326);--wine:light-dark(#8E1B3A,#E87C91);--soft:light-dark(#FBEDEF,#2A1A1F);--shadow:0 1px 2px rgba(42,10,19,.06),0 12px 32px -12px rgba(42,10,19,.22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3vw,36px);font-weight:700}
+p{margin:0}.lede{color:var(--ink2);max-width:62ch;margin-top:12px;font-size:17px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.mark{width:40px;height:40px;border-radius:10px;background:linear-gradient(180deg,#8E1B3A,#B8324F);display:grid;place-items:center;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2)}
+.mark svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round}
+.top b{font-size:19px;letter-spacing:-.01em}
+.top .meta{margin-left:auto;color:var(--ink2);font-size:14px}
+/* stage */
+.stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:28px}
+.stage.is-web{grid-template-columns:minmax(0,1fr)}
+.dev-wrap{display:flex;justify-content:center;position:sticky;top:16px}
+.stage.is-web .dev-wrap{position:static}
+.dev{position:relative;transform-origin:top center;flex:none}
+.dev iframe{border:0;display:block;width:100%;height:100%;background:#fff}
+.ios{width:390px;height:844px;border-radius:56px;overflow:hidden;box-shadow:0 0 0 10px #17100F,0 0 0 11px #3A2E30,0 40px 80px -30px rgba(42,10,19,.5)}
+.ios::after{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000;z-index:2;pointer-events:none}
+.android{width:412px;height:915px;border-radius:40px;overflow:hidden;box-shadow:0 0 0 9px #1C1A1B,0 0 0 10px #3B3638,0 40px 80px -30px rgba(42,10,19,.5)}
+.android::after{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;background:#000;z-index:2;pointer-events:none}
+.web{width:1280px;height:820px;border-radius:14px;overflow:hidden;box-shadow:var(--shadow),0 40px 80px -40px rgba(42,10,19,.45);background:var(--card)}
+.web .bar{height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;background:light-dark(#EFE8E9,#241A1D)}
+.web .bar i{width:12px;height:12px;border-radius:50%;background:light-dark(#D9CCCE,#3A2E31)}
+.web .bar em{margin-left:14px;font-style:normal;font-size:13px;color:var(--ink2);background:var(--card);border-radius:7px;padding:4px 14px;min-width:300px}
+.web iframe{height:780px}
+.guide{display:flex;flex-direction:column;gap:20px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;width:max-content;max-width:100%}
+.seg button{font:inherit;font-size:15px;font-weight:600;border:0;background:none;color:var(--ink2);min-height:40px;padding:0 18px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--wine);color:light-dark(#fff,#1F0A10)}
+.controls{display:flex;flex-wrap:wrap;gap:10px}
+.screens{list-style:none;margin:0;padding:0;background:var(--card);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.screens li+li{border-top:1px solid var(--line)}
+.screens button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 12px;width:100%;padding:14px 18px;cursor:pointer;min-height:44px}
+.screens button:focus-visible,.seg button:focus-visible,.tile:focus-visible{outline:3px solid #E87C91;outline-offset:-3px}
+.screens .n{grid-row:span 2;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--wine);display:grid;place-items:center;font-size:13px;font-weight:700}
+.screens strong{font-size:16px}
+.screens small{grid-column:2;color:var(--ink2);font-size:14px;line-height:1.4}
+.screens button[aria-current=true]{background:var(--soft)}
+.screens button[aria-current=true] .n{background:var(--wine);color:light-dark(#fff,#1F0A10)}
+.reset{font:inherit;font-size:14px;font-weight:600;color:var(--wine);background:none;border:0;cursor:pointer;min-height:44px;padding:0}
+/* states */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;margin-top:28px}
+figure.state{margin:0}
+.crop{aspect-ratio:390/430;border-radius:24px;overflow:hidden;position:relative;box-shadow:var(--shadow);background:var(--card)}
+.crop iframe{position:absolute;top:0;left:0;width:390px;height:430px;border:0;transform-origin:0 0}
+.state figcaption{margin-top:10px;font-size:15px;font-weight:600}
+.state figcaption span{display:block;font-weight:400;color:var(--ink2);font-size:14px}
+/* services */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:28px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;border-radius:22px;padding:18px;min-height:150px;display:flex;flex-direction:column;gap:6px;color:var(--on);background:var(--hero);box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .25s cubic-bezier(.23,1,.32,1)}
+.tile:hover{transform:translateY(-3px)}
+.tile .logo{margin-bottom:auto}
+.tile b{font-size:18px}
+.tile span{font-size:14px;opacity:.8}
+.logo{--sz:44px;width:var(--sz);height:var(--sz);border-radius:calc(var(--sz)*.2237);display:grid;place-items:center;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 6px 16px -6px rgba(0,0,0,.4)}
+.logo svg{width:58%;height:58%}.logo b{font-size:calc(var(--sz)*.44);font-weight:800;letter-spacing:-.03em;line-height:1}
+.logo b.lm-1{font-size:calc(var(--sz)*.56)}.logo b.lm-3{font-size:calc(var(--sz)*.27);letter-spacing:.02em}
+.webband .dev-wrap{position:static;margin-top:28px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:24px;color:var(--ink2);font-size:15px}
+.notes h3{color:var(--ink);font-size:16px;margin:0 0 6px}
+footer{color:var(--ink2);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.dev-wrap{position:static}}
+@media(max-width:600px){.top .meta{display:none}.seg button{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top"><span class="mark"><svg viewBox="0 0 24 24"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/></svg></span><b>Subbox</b><span class="meta">Interactive prototype · iPhone, Android and web</span></div>
+  <h1>Every code, login and subscription in one box.</h1>
+  <p class="lede">Forward your email to your own Subbox address. Codes, confirmation links and logins arrive here, ready to copy with one tap. Everything below is the real prototype running live: tap, copy, swipe and send.</p>
+
+  <div class="stage" id="stage">
+    <div class="dev-wrap" id="devWrap"><div class="dev ios" id="dev"><iframe id="live" title="Subbox app, live" src="app.html?p=ios&s=inbox"></iframe></div></div>
+    <div class="guide">
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Platform" id="plat"><button aria-pressed="true" data-p="ios">iPhone</button><button aria-pressed="false" data-p="android">Android</button><button aria-pressed="false" data-p="web">Web</button></div>
+        <div class="seg" role="group" aria-label="App appearance" id="look"><button aria-pressed="true" data-t="light">Light</button><button aria-pressed="false" data-t="dark">Dark</button></div>
+      </div>
+      <ol class="screens" id="screens"></ol>
+      <button class="reset" id="reload">Restart this screen</button>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+  <h2>One card for everything that arrives.</h2>
+  <p class="lede">Every item on Home uses the same layout: where it came from, one big thing, one fact, time left if it expires, and one button. These run live; the timers are counting.</p>
+  <div class="grid" id="states"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Each service has its own colour.</h2>
+  <p class="lede">Your subscriptions show as app-style tiles. Open one and the page takes on that service's colour, from its Wallet-style card to the copy buttons. Tap a card to open that login in the live app above.</p>
+  <div class="tiles" id="tiles"></div>
+</div></section>
+
+<section class="band webband" style="background:var(--card)"><div class="wrap">
+  <h2>On the desktop, list and detail side by side.</h2>
+  <p class="lede">The same app in a browser: your address in the sidebar, the list in the middle, the selected item on the right. Click a service to see its login.</p>
+  <div class="dev-wrap" id="deskWrap"><div class="dev web" id="desk"><div class="bar"><i></i><i></i><i></i><em>app.subbox.mail/services</em></div><iframe title="Subbox on the web, live" src="app.html?p=web&s=services"></iframe></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div class="notes">
+    <div><h3>Sample data</h3><p>Codes, logins, passwords and dates are made up. "Subbox" and subbox.mail are placeholder names.</p></div>
+    <div><h3>Prices</h3><p>Netherlands list prices as of December 2026, taken from price comparison sites. Check each service before launch.</p></div>
+    <div><h3>Logos and colours</h3><p>Netflix, Spotify and Apple TV glyphs from Simple Icons (CC0). The others use lettermarks until official artwork is added. Marks belong to their owners and only identify the service.</p></div>
+  </div>
+</div></footer>
+
+<script src="brands.js"></script>
+<script>
+{
+const SCREENS = [
+  ["inbox", "Home", "Copy the code, swipe the card for confirmations, then tap Request login on the last card."],
+  ["services", "Services", "Five subscriptions, €69.95 a month, sorted by next payment. Tap one to see its login."],
+  ["account&svc=netflix", "Netflix login", "Copy the email or password. The eye asks for Face ID, then the password decodes."],
+  ["account&svc=spotify", "Spotify login", "Same screen, Spotify's colour. Every service gets its own."],
+  ["support", "Support", "Start a new streaming account when one stops working."],
+  ["request", "New account form", "Pick a service and what went wrong. Send unlocks when both are chosen."],
+  ["setup", "5-minute setup", "We set up and route the new account. Steps tick off as the timer runs."],
+  ["setup&state=ready", "Ready to sign in", "Request login sends a sign-in code to your Home screen."],
+  ["address", "Your address", "Copy your address and follow three steps to forward Gmail, Outlook or iCloud."],
+  ["empty", "First run", "What a new box looks like before anything arrives."],
+];
+const STATES = [["code", "Sign-in code", "Copy at the thumb"], ["expiring", "Last minute", "Bar turns amber"], ["expired", "Expired", "Says what to do next"], ["confirm", "Confirmation link", "One tap confirms"], ["login", "New login ready", "Turns into a code"], ["payment", "Payment received", "Amount rolls in"], ["renewal", "Renews tomorrow", "Review the plan"], ["clear", "All caught up", "Copy your address"]];
+const SVC = [["spotify", "Premium Individual", "€13.99"], ["videoland", "Plus", "€11.99"], ["netflix", "Standard", "€15.99"], ["disney", "Standard", "€10.99"], ["hbomax", "Premium", "€16.99"]];
+const st = { p: "ios", t: "light", s: "inbox" };
+const $ = (id) => document.getElementById(id);
+const live = $("live"), dev = $("dev"), wrap = $("devWrap"), stage = $("stage");
+const ids = SCREENS.map(([s]) => s.replace(/[^a-z]+/g, "-").replace(/-+$/, ""));
+
+$("screens").innerHTML = SCREENS.map(([s, name, tip], i) => `<li><button data-i="${i}" aria-current="${i === 0}"><span class="n">${i + 1}</span><strong>${name}</strong><small>${tip}</small></button></li>`).join("");
+$("states").innerHTML = STATES.map(([k, name, sub]) => `<figure class="state"><div class="crop"><iframe loading="lazy" title="${name}" src="app.html?p=ios&s=inbox&card&latest=${k}"></iframe></div><figcaption>${name}<span>${sub}</span></figcaption></figure>`).join("");
+$("tiles").innerHTML = SVC.map(([id, plan, price]) => { const b = BRANDS[id]; return `<button class="tile" data-svc="${id}" style="--hero:${b.hero};--on:${b.on}" aria-label="Open ${b.name} login in the live app">${logo(id, 44)}<b>${b.name}</b><span>${plan} · ${price} / month</span></button>`; }).join("");
+
+function src() { return `app.html?p=${st.p}&s=${st.s}${st.t === "dark" ? "&theme=dark" : ""}`; }
+function load() { live.src = src(); }
+function fitDev() {
+  const fw = dev.offsetWidth, fh = dev.offsetHeight, pad = st.p === "web" ? 0 : 24;
+  const k = Math.min(1, (wrap.clientWidth - pad) / fw, st.p === "web" ? 1 : (innerHeight - 40) / fh);
+  dev.style.transform = `scale(${k})`; wrap.style.height = fh * k + pad + "px";
+}
+function fitDesk() { const d = $("desk"), w = $("deskWrap"), k = Math.min(1, w.clientWidth / d.offsetWidth); d.style.transform = `scale(${k})`; w.style.height = d.offsetHeight * k + "px"; }
+function fitCrops() { document.querySelectorAll(".crop").forEach((c) => { c.firstElementChild.style.transform = `scale(${c.clientWidth / 390})`; }); }
+function pick(i, push) {
+  st.s = SCREENS[i][0];
+  document.querySelectorAll("#screens button").forEach((b) => b.setAttribute("aria-current", String(+b.dataset.i === i)));
+  load();
+  if (push) history.replaceState(null, "", "#" + ids[i]);
+}
+function setPlat(p) {
+  st.p = p; dev.className = "dev " + p; stage.classList.toggle("is-web", p === "web");
+  dev.querySelector(".bar")?.remove();
+  if (p === "web") dev.insertAdjacentHTML("afterbegin", '<div class="bar"><i></i><i></i><i></i><em>app.subbox.mail</em></div>');
+  document.querySelectorAll("#plat button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
+  load(); fitDev();
+}
+$("screens").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pick(+b.dataset.i, true); });
+$("plat").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setPlat(b.dataset.p); });
+$("look").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; st.t = b.dataset.t; document.querySelectorAll("#look button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); load(); });
+$("reload").addEventListener("click", load);
+$("tiles").addEventListener("click", (e) => { const b = e.target.closest(".tile"); if (!b) return; const i = SCREENS.findIndex(([s]) => s === "account&svc=" + b.dataset.svc); if (i >= 0) pick(i, true); else { st.s = "account&svc=" + b.dataset.svc; document.querySelectorAll("#screens button").forEach((x) => x.setAttribute("aria-current", "false")); history.replaceState(null, "", location.pathname); load(); } stage.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); });
+function fromHash() { const i = ids.indexOf(location.hash.slice(1)); if (i >= 0) pick(i, false); }
+addEventListener("hashchange", fromHash);
+const ro = new ResizeObserver(() => { fitDev(); fitDesk(); fitCrops(); });
+ro.observe(document.body);
+fromHash(); fitDev(); fitDesk(); fitCrops();
+}
+</script>
+</body>
+</html>
