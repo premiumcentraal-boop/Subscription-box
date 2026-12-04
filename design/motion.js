@@ -83,7 +83,7 @@ const Motion = (() => {
 
   /* 4. Sliding highlight for tab bars, the web sidebar and segmented controls. */
   function indicators() {
-    document.querySelectorAll(".tabbar-ios, .side-nav, .seg").forEach((bar) => {
+    document.querySelectorAll(".tabbar-ios, .side-nav, .seg, .mw-tabs").forEach((bar) => {
       const items = [...bar.querySelectorAll(":scope > button")];
       const cur = () => items.find((b) => b.getAttribute("aria-current") === "page" || b.getAttribute("aria-pressed") === "true");
       if (!cur()) return;

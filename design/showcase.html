@@ -41,6 +41,13 @@ p{margin:0}.lede{color:var(--ink2);max-width:62ch;margin-top:12px;font-size:17px
 .web .bar i{width:12px;height:12px;border-radius:50%;background:light-dark(#D9CCCE,#3A2E31)}
 .web .bar em{margin-left:14px;font-style:normal;font-size:13px;color:var(--ink2);background:var(--card);border-radius:7px;padding:4px 14px;min-width:300px}
 .web iframe{height:780px}
+.mweb{width:390px;height:844px;border-radius:56px;overflow:hidden;display:flex;flex-direction:column;background:light-dark(#F7F1F1,#110A0C);box-shadow:0 0 0 10px #17100F,0 0 0 11px #3A2E30,0 40px 80px -30px rgba(42,10,19,.5)}
+.mweb::after{content:"";position:absolute;top:11px;left:50%;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000;z-index:2;pointer-events:none}
+.mweb .sb{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0;font-size:15px;font-weight:600}
+.mweb iframe{flex:1;height:auto}
+.mweb .tb{flex:none;height:86px;padding:8px 14px 0;background:light-dark(rgba(248,244,245,.96),rgba(30,22,25,.96));border-top:.5px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:10px}
+.mweb .tb em{font-style:normal;font-size:14px;color:var(--ink);background:light-dark(#fff,#2B2124);border-radius:12px;width:100%;min-height:40px;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.mweb .tb i{width:134px;height:5px;border-radius:3px;background:var(--ink);opacity:.85}
 .guide{display:flex;flex-direction:column;gap:20px}
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;width:max-content;max-width:100%}
 .seg button{font:inherit;font-size:15px;font-weight:600;border:0;background:none;color:var(--ink2);min-height:40px;padding:0 18px;border-radius:999px;cursor:pointer}
@@ -73,6 +80,14 @@ figure.state{margin:0}
 .mini figcaption::before{content:counter(st);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--wine);color:light-dark(#fff,#1F0A10);font-size:12px;margin-right:8px;vertical-align:1px}
 .mini figcaption span{display:block;font-weight:400;color:var(--ink2);font-size:14px;margin-top:4px}
 @media(max-width:900px){.steps4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* mobile web row */
+.mw-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:28px}
+.mw-fit{position:relative}
+.mw-fit .dev{position:absolute;top:0;left:0;transform-origin:0 0}
+.mw-row figcaption{font-size:15px;font-weight:600;margin-top:16px}
+.mw-row figcaption span{display:block;font-weight:400;color:var(--ink2);font-size:14px}
+.mw-row figure{margin:0}
+@media(max-width:900px){.mw-row{grid-template-columns:minmax(0,1fr);max-width:360px;margin-inline:auto}}
 /* services */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:28px}
 .tile{all:unset;box-sizing:border-box;cursor:pointer;border-radius:22px;padding:18px;min-height:150px;display:flex;flex-direction:column;gap:6px;color:var(--on);background:var(--hero);box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .25s cubic-bezier(.23,1,.32,1)}
@@ -94,7 +109,7 @@ footer{color:var(--ink2);font-size:14px;border-top:1px solid var(--line)}
 </head>
 <body>
 <section class="band"><div class="wrap">
-  <div class="top"><span class="mark"><svg viewBox="0 0 24 24"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/></svg></span><b>Subbox</b><span class="meta">Interactive prototype · iPhone, Android and web</span></div>
+  <div class="top"><span class="mark"><svg viewBox="0 0 24 24"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/></svg></span><b>Subbox</b><span class="meta">Interactive prototype · iPhone, Android, mobile web and desktop</span></div>
   <h1>Every code, login and subscription in one box.</h1>
   <p class="lede">Forward your email to your own Subbox address. Codes, confirmation links and logins arrive here, ready to copy with one tap. Everything below is the real prototype running live: tap, copy, swipe and send.</p>
 
@@ -102,7 +117,7 @@ footer{color:var(--ink2);font-size:14px;border-top:1px solid var(--line)}
     <div class="dev-wrap" id="devWrap"><div class="dev ios" id="dev"><iframe id="live" title="Subbox app, live" src="app.html?p=ios&s=inbox"></iframe></div></div>
     <div class="guide">
       <div class="controls">
-        <div class="seg" role="group" aria-label="Platform" id="plat"><button aria-pressed="true" data-p="ios">iPhone</button><button aria-pressed="false" data-p="android">Android</button><button aria-pressed="false" data-p="web">Web</button></div>
+        <div class="seg" role="group" aria-label="Platform" id="plat"><button aria-pressed="true" data-p="ios">iPhone</button><button aria-pressed="false" data-p="android">Android</button><button aria-pressed="false" data-p="mweb">Mobile web</button><button aria-pressed="false" data-p="web">Desktop</button></div>
         <div class="seg" role="group" aria-label="App appearance" id="look"><button aria-pressed="true" data-t="light">Light</button><button aria-pressed="false" data-t="dark">Dark</button></div>
       </div>
       <ol class="screens" id="screens"></ol>
@@ -130,6 +145,12 @@ footer{color:var(--ink2);font-size:14px;border-top:1px solid var(--line)}
   <h2>Each service has its own colour.</h2>
   <p class="lede">Your subscriptions show as app-style tiles. Open one and the page takes on that service's colour, from its Wallet-style card to the copy buttons. Tap a card to open that login in the live app above.</p>
   <div class="tiles" id="tiles"></div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+  <h2>The website on a phone works like the app.</h2>
+  <p class="lede">Same cards, same lists, same one-tap copy. Navigation moves to a sticky bar at the top, so it never fights the browser's own toolbar at the bottom. Inner pages get a back link and a title; long pages fold the brand row away and keep the tabs.</p>
+  <div class="mw-row" id="mwRow"></div>
 </div></section>
 
 <section class="band webband"><div class="wrap">
@@ -167,6 +188,7 @@ const JOURNEY = {
   new: [["support", "Support", "Two ways in: a new subscription or a replacement."], ["request&kind=new&state=filled", "Service and plan", "Netflix Standard, €15.99 a month. Try another service."], ["setup&svc=netflix&kind=new", "5-minute setup", "Created, routed to your box, sign-in tested."], ["setup&svc=netflix&kind=new&state=ready", "Ready", "Request login and the code lands on Home."]],
   fix: [["support", "Support", "Tap Replace a broken account."], ["request&state=filled", "What went wrong", "Pick the service and the reason. Notes are optional."], ["setup&svc=hbomax", "5-minute setup", "A fresh account, routed to the same address."], ["setup&svc=netflix&state=ready", "Ready", "Request login to get the sign-in code."]],
 };
+const SB = '<div class="sb" aria-hidden="true"><span>9:41</span><svg width="44" height="12" viewBox="0 0 44 12" fill="currentColor"><path d="M1 11h3V8H1zm4.5 0h3V5.5h-3zM10 11h3V3h-3zm4.5 0h3V0h-3z"/><rect x="21" y=".7" width="20" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="22.8" y="2.5" width="14.5" height="7" rx="1.8"/></svg></div>', TB = '<div class="tb" aria-hidden="true"><em>app.subbox.mail</em><i></i></div>';
 const SVC = [["spotify", "Premium Individual", "€13.99"], ["videoland", "Plus", "€11.99"], ["netflix", "Standard", "€15.99"], ["disney", "Standard", "€10.99"], ["hbomax", "Premium", "€16.99"]];
 const st = { p: "ios", t: "light", s: "inbox" };
 const $ = (id) => document.getElementById(id);
@@ -183,7 +205,9 @@ function journey(k) {
   fitCrops();
 }
 $("jr").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) journey(b.dataset.j); });
-function src() { return `app.html?p=${st.p}&s=${st.s}${st.t === "dark" ? "&theme=dark" : ""}`; }
+$("mwRow").innerHTML = [["inbox", "Home", "Tabs at the top; the full swipeable card below."], ["services", "Services", "Same list as the app, rows open the login."], ["account&svc=netflix", "Netflix login", "Back link and title in the top bar."]].map(([s, n, sub]) => `<figure><div class="mw-fit"><div class="dev mweb">${SB}<iframe loading="lazy" title="Mobile website: ${n}" src="app.html?p=web&s=${s}"></iframe>${TB}</div></div><figcaption>${n}<span>${sub}</span></figcaption></figure>`).join("");
+function fitMw() { document.querySelectorAll(".mw-fit").forEach((f) => { const k = (f.clientWidth - 22) / 390; f.firstElementChild.style.transform = `translate(11px, 11px) scale(${k})`; f.style.height = 844 * k + 22 + "px"; }); }
+function src() { return `app.html?p=${st.p === "mweb" ? "web" : st.p}&s=${st.s}${st.t === "dark" ? "&theme=dark" : ""}`; }
 function load() { live.src = src(); }
 function fitDev() {
   const fw = dev.offsetWidth, fh = dev.offsetHeight, pad = st.p === "web" ? 0 : 24;
@@ -200,8 +224,9 @@ function pick(i, push) {
 }
 function setPlat(p) {
   st.p = p; dev.className = "dev " + p; stage.classList.toggle("is-web", p === "web");
-  dev.querySelector(".bar")?.remove();
+  dev.querySelectorAll(".bar, .sb, .tb").forEach((x) => x.remove());
   if (p === "web") dev.insertAdjacentHTML("afterbegin", '<div class="bar"><i></i><i></i><i></i><em>app.subbox.mail</em></div>');
+  if (p === "mweb") { dev.insertAdjacentHTML("afterbegin", SB); dev.insertAdjacentHTML("beforeend", TB); }
   document.querySelectorAll("#plat button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
   load(); fitDev();
 }
@@ -212,9 +237,9 @@ $("reload").addEventListener("click", load);
 $("tiles").addEventListener("click", (e) => { const b = e.target.closest(".tile"); if (!b) return; const i = SCREENS.findIndex(([s]) => s === "account&svc=" + b.dataset.svc); if (i >= 0) pick(i, true); else { st.s = "account&svc=" + b.dataset.svc; document.querySelectorAll("#screens button").forEach((x) => x.setAttribute("aria-current", "false")); history.replaceState(null, "", location.pathname); load(); } stage.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); });
 function fromHash() { const i = ids.indexOf(location.hash.slice(1)); if (i >= 0) pick(i, false); }
 addEventListener("hashchange", fromHash);
-const ro = new ResizeObserver(() => { fitDev(); fitDesk(); fitCrops(); });
+const ro = new ResizeObserver(() => { fitDev(); fitDesk(); fitCrops(); fitMw(); });
 ro.observe(document.body);
-journey("new"); fromHash(); fitDev(); fitDesk(); fitCrops();
+journey("new"); fromHash(); fitDev(); fitDesk(); fitCrops(); fitMw();
 }
 </script>
 </body>

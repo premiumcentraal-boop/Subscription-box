@@ -210,7 +210,7 @@ function servicesBody() {
     <section aria-labelledby="svc">
       <h2 class="section-label" id="svc">Your services <span class="footnote">By next payment</span></h2>
       <div class="group svc-list">${SERVICES.map((x) => `
-        <a class="row row-link svc-row brand-scope ${P === "web" && tabOf(S) === "services" && x === ACC ? "is-selected" : ""}" style="${brandVars(x.id)}" href="${link("account")}&svc=${x.id}" data-account="${x.id}" ${P === "web" && x === ACC ? 'aria-current="true"' : ""}>${logo(x.id, 48)}
+        <a class="row row-link svc-row brand-scope ${P === "web" && !NARROW && tabOf(S) === "services" && x === ACC ? "is-selected" : ""}" style="${brandVars(x.id)}" href="${link("account")}&svc=${x.id}" data-account="${x.id}" ${P === "web" && !NARROW && x === ACC ? 'aria-current="true"' : ""}>${logo(x.id, 48)}
           <div class="row-main"><div class="row-title">${x.name}</div><div class="row-sub">${x.plan}</div></div>
           <div class="svc-end"><span class="amount">${eur(x.price)}</span><span class="svc-next ${x.soon ? "is-soon" : ""}">${x.soon ? "Tomorrow" : x.next}</span></div>
           ${ic("chev", "chev")}
@@ -492,8 +492,35 @@ function webShell() {
   </div>`;
 }
 
+/* Mobile website (<900px): laid out like the app, but navigation sits in a sticky top bar,
+   away from the browser's own bottom toolbar and the home indicator. Inner pages get a back link and a centred title. */
+const NARROW = P === "web" && matchMedia("(max-width: 899px)").matches;
+function mwebShell() {
+  const pushed = PUSHED.includes(S), b = BACK[S];
+  const top = pushed
+    ? `<a class="mw-back" href="${link(b[0])}">${S === "request" ? "" : ic("back")}${b[1]}</a><span class="mw-title">${titleFor(S)}</span>`
+    : `<a class="brand" href="${link("inbox")}" aria-label="Subbox home"><span class="brand-mark">${ic("box")}</span>Subbox</a>`;
+  const tabs = pushed ? "" : `<nav class="mw-tabs" aria-label="Main">${TABS.map(([k, l, i]) => `<button data-href="${link(k)}" ${tabOf(S) === k ? 'aria-current="page"' : ""}>${ic(i)}${l}${k === "inbox" ? '<span class="count">4</span>' : ""}</button>`).join("")}</nav>`;
+  const body = S === "inbox"
+    ? `<h1 class="sr">Inbox</h1>${addressChip(false)}${nowCard()}${todayGroup()}`
+    : `${pushed ? "" : `<h1 class="large-title">${titleFor(S)}</h1>`}${bodyFor(S)}`;
+  return `<div class="mweb s-${S} ${scopeCls()}" style="${scopeVars()}">
+    <header class="mw-head"><div class="mw-bar">${top}<a class="avatar" aria-label="Profile and address" href="${link("address")}" style="text-decoration:none">A</a></div>${tabs}</header>
+    <main class="page mw-main">${body}</main>
+    <footer class="mw-foot"><span class="brand-mark" aria-hidden="true">${ic("box")}</span><a href="#">Help</a><a href="#">Privacy</a><a href="#">Terms</a><span>© Subbox</span></footer>
+  </div>`;
+}
+if (P === "web") matchMedia("(max-width: 899px)").addEventListener("change", () => location.reload());
+/* Compact header once the page scrolls: the brand row folds away, the tabs stay. */
+addEventListener("scroll", () => {
+  const h = document.querySelector(".mw-head"); if (!h) return;
+  const room = document.documentElement.scrollHeight - innerHeight; // only fold when the page is long enough to stay scrolled
+  if (!h.classList.contains("is-scrolled") && scrollY > 48 && room > 160) h.classList.add("is-scrolled");
+  else if (h.classList.contains("is-scrolled") && scrollY < 8) h.classList.remove("is-scrolled");
+}, { passive: true });
+
 /* ---------- Mount + behaviour ---------- */
-document.getElementById("app").innerHTML = (P === "ios" ? iosShell() : P === "android" ? androidShell() : webShell()) + `<div class="toast" id="toast" role="status" aria-live="polite"></div>`;
+document.getElementById("app").innerHTML = (P === "ios" ? iosShell() : P === "android" ? androidShell() : NARROW ? mwebShell() : webShell()) + `<div class="toast" id="toast" role="status" aria-live="polite"></div>`;
 
 function toast(msg) {
   const t = document.getElementById("toast");
