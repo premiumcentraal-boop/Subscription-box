@@ -11,7 +11,6 @@ if (Q.get("theme") === "dark") document.documentElement.classList.add("theme-dar
 const ME = { name: "Alex", local: "alex", domain: "subbox.mail" };
 const ADDRESS = `${ME.local}@${ME.domain}`;
 
-const CODE = { service: "Streamly", mono: "S", tone: "rose", kind: "Sign-in code", code: "482913", ago: "2 min ago", total: 600, left: STATE === "expiring" ? 48 : 462 };
 
 const NEEDS = [
   { id: "c1", service: "Cloudnote", mono: "C", tone: "slate", title: "Confirm your email", sub: "Finish creating your account", time: "14 min" },
@@ -75,45 +74,77 @@ function addressChip(glass) {
   return `<button class="chip ${glass ? "chip-glass" : ""}" data-copy="${ADDRESS}" data-msg="Address copied" aria-label="Copy your address ${ADDRESS}">${ADDRESS} ${ic("copy")}</button>`;
 }
 
-function curve() {
-  // A soft rising curve; the bright part drains as the code expires.
-  const d = "M8 64 C 90 64, 150 56, 210 34 S 320 10, 372 8";
-  const frac = CODE.left / CODE.total;
-  return `<div class="curve-wrap">
-    <svg class="curve" viewBox="0 0 380 78" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="curveGrad" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
-      <path class="curve-track" d="${d}"/>
-      <path class="curve-live" id="curveLive" d="${d}" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="${1000 - frac * 1000}"/>
-      <circle class="curve-dot" id="curveDot" r="7" cx="8" cy="64"/>
-    </svg>
-    <div class="expiry" style="right:auto;left:10%;top:8px;align-items:flex-start;text-align:left"><strong id="expLeft">${mmss(CODE.left)}</strong><span id="expLabel">until it expires</span></div>
-  </div>`;
+/* ---------- Now card: one anatomy for everything that arrives ----------
+   source line · one big thing · one fact · time left (if it expires) · one button */
+const LONG = (sec) => (sec >= 3600 ? Math.round(sec / 3600) + " h" : mmss(sec));
+const NOW_ITEMS = {
+  code: { id: "code", type: "code", service: "Streamly", mono: "S", tone: "rose", kind: "Sign-in code", fact: "2 min ago · sent to " + ADDRESS, code: "482913", total: 600, left: STATE === "expiring" || Q.get("latest") === "expiring" ? 48 : 462 },
+  confirm: { id: "c1", type: "confirm", service: "Cloudnote", mono: "C", tone: "slate", kind: "Confirm email", title: "Confirm your email", fact: "14 min ago · finishes your sign-up", total: 86400, left: 82800, action: "Confirm email" },
+  verify: { id: "c2", type: "confirm", service: "FreshCrate", mono: "F", tone: "sage", kind: "Verify account", title: "Verify your new account", fact: "1 h ago · one tap, no email needed", total: 86400, left: 79200, action: "Verify account" },
+  login: { id: "login", type: "login", service: "Streamly", mono: "S", tone: "rose", kind: "New account", title: "Your new login is ready", fact: "Set up 3 min ago · routed to " + ADDRESS, action: "Request login" },
+  payment: { id: "pay", type: "amount", service: "Gymflow", mono: "G", tone: "sand", kind: "Payment received", amount: "€34.00", fact: "Today, 09:12 · monthly membership", action: "View receipt" },
+  renewal: { id: "renew", type: "amount", service: "Melodia", mono: "M", tone: "plum", kind: "Renews tomorrow", amount: "€10.99", fact: "Charged on 5 Dec · Family plan", action: "Review plan" },
+  expired: { id: "exp", type: "code", service: "Pixelpay", mono: "P", tone: "clay", kind: "Login code", fact: "Arrived 12 min ago", code: "771204", total: 600, left: 0 },
+  clear: { id: "clear", type: "clear", kind: "", title: "All caught up", fact: "New codes and links land here first" },
+};
+const LATEST = Q.get("latest") === "expiring" ? "code" : Q.get("latest");
+// Home shows everything that needs you, newest first. ?latest=<type> shows a single state (board).
+const NOW = LATEST ? [NOW_ITEMS[LATEST]] : [NOW_ITEMS.code, NOW_ITEMS.confirm, NOW_ITEMS.verify, NOW_ITEMS.login];
+
+function timeLeft(it) {
+  if (it.total === undefined) return "";
+  const frac = it.left / it.total, low = it.type === "code" && it.left > 0 && it.left < 60, gone = it.left <= 0;
+  const label = gone ? "Expired" : it.type === "code" ? (low ? "Almost expired" : "Expires in") : "Link valid for";
+  return `<div class="timer ${low ? "is-low" : ""} ${gone ? "is-gone" : ""}" data-timer="${it.id}">
+      <div class="timer-row"><span data-tlabel>${label}</span><strong data-tleft>${gone ? "" : it.type === "code" ? mmss(it.left) : LONG(it.left)}</strong></div>
+      <div class="track" aria-hidden="true"><i style="width:${(frac * 100).toFixed(2)}%"></i></div>
+    </div>`;
 }
 
-function codeHero(top = "") {
-  const copied = STATE === "copied";
-  return `<section class="hero" aria-label="Newest code">
+function nowAction(it, first) {
+  const copied = STATE === "copied" && first;
+  if (it.type === "code" && it.left <= 0) return `<button class="btn btn-light btn-block" disabled>Ask ${it.service} for a new code</button>`;
+  if (it.type === "code") return `<button class="btn btn-light btn-block ${copied ? "is-done" : ""}" ${first ? 'id="copyCode"' : ""} data-copy="${it.code}" data-msg="Code copied" data-done="Copied">${copied ? ic("check") + "Copied" : ic("copy") + "Copy code"}${P === "web" ? '<span class="kbd" style="border-color:var(--wine-200);color:var(--wine-700)">⌘C</span>' : ""}</button>`;
+  if (it.type === "confirm") return `<button class="btn btn-light btn-block" data-confirm aria-label="${it.action} for ${it.service}">${it.action}</button>`;
+  if (it.type === "login") return `<button class="btn btn-light btn-block" data-login>${it.action}</button>`;
+  if (it.type === "clear") return `<button class="btn btn-light btn-block" data-copy="${ADDRESS}" data-msg="Address copied" data-done="Copied">${ic("copy")} Copy your address</button>`;
+  return `<button class="btn btn-light btn-block">${it.action}</button>`;
+}
+
+function nowSlide(it, i, n) {
+  const big = it.type === "code"
+    ? `<p class="code now-big ${it.left <= 0 ? "is-expired" : ""}" ${i === 0 ? 'id="code"' : ""} data-roll aria-label="Code ${it.code.split("").join(" ")}">${fmtCode(it.code)}</p>`
+    : it.type === "amount" ? `<p class="code now-big" data-roll-amount aria-label="${it.amount}"><span>${it.amount}</span></p>`
+    : it.type === "clear" ? `<div class="now-clear" aria-hidden="true">${Motion.CHECK}</div><p class="now-title">${it.title}</p>`
+    : `<p class="now-title">${it.title}</p>`;
+  return `<article class="now-slide" data-item="${it.id}" role="group" aria-roledescription="slide" aria-label="${n > 1 ? `${i + 1} of ${n}: ` : ""}${it.service || ""} ${it.kind}">
+      ${it.type === "clear" ? "" : `<div class="hero-from">${mono(it.mono, it.tone)} ${it.service} · ${it.kind}</div>`}
+      ${big}
+      <p class="now-fact">${it.fact}</p>
+      ${timeLeft(it)}
+      <div class="hero-actions">${nowAction(it, i === 0)}</div>
+    </article>`;
+}
+
+function nowCard(items = NOW, top = "") {
+  const n = items.length;
+  return `<section class="hero now" aria-label="Needs you now">
     ${top}
-    <div class="hero-inner">
-      <div class="hero-from">${mono(CODE.mono, CODE.tone)} ${CODE.service} · ${CODE.kind}</div>
-      <p class="code" id="code" aria-label="Code ${CODE.code.split("").join(" ")}">${fmtCode(CODE.code)}</p>
-      <p class="hero-meta">${CODE.ago}</p>
-      ${curve()}
-      <div class="hero-actions">
-        <button class="btn btn-light btn-block ${copied ? "is-done" : ""}" id="copyCode" data-copy="${CODE.code}" data-msg="Code copied" data-done="Copied">${copied ? ic("check") + "Copied" : ic("copy") + "Copy code"}${P === "web" ? '<span class="kbd" style="border-color:var(--wine-200);color:var(--wine-700)">⌘C</span>' : ""}</button>
-      </div>
-    </div>
+    <div class="now-track" ${n > 1 ? 'tabindex="0" aria-label="Swipe for more"' : ""}>${items.map((it, i) => nowSlide(it, i, n)).join("")}</div>
+    ${n > 1 ? `<div class="pager" role="tablist" aria-label="Items that need you">${items.map((it, i) => `<button role="tab" aria-selected="${i === 0}" aria-label="Show ${it.service} ${it.kind}" data-go="${i}"></button>`).join("")}</div>` : ""}
   </section>`;
 }
 
 function needsGroup() {
+  const items = LATEST ? NOW : [NOW_ITEMS.code, NOW_ITEMS.confirm, NOW_ITEMS.verify, NOW_ITEMS.login];
+  const sub = (it) => it.type === "code" ? `${it.kind} · ${it.code.slice(0, 3)} ${it.code.slice(3)}` : it.title;
   return `<section aria-labelledby="needs">
-    <h2 class="section-label" id="needs">Needs you <span class="footnote">${NEEDS.length}</span></h2>
-    <div class="group">${NEEDS.map((n, i) => `
-      <div class="row ${P === "web" && i === 0 && S === "detail" ? "is-selected" : ""}">
+    <h2 class="section-label" id="needs">Needs you <span class="footnote">${items.length}</span></h2>
+    <div class="group">${items.map((n, i) => `
+      <div class="row row-link ${S === "inbox" && i === 0 ? "is-selected" : ""}" data-select="${Object.keys(NOW_ITEMS).find((k) => NOW_ITEMS[k] === n)}" tabindex="0">
         ${mono(n.mono, n.tone)}
-        <a class="row-main row-link" href="${link("detail")}" style="color:inherit;text-decoration:none"><div class="row-title">${n.service}</div><div class="row-sub">${n.title}</div></a>
-        <button class="btn btn-soft" data-confirm aria-label="Confirm ${n.service} email">Confirm</button>
+        <div class="row-main"><div class="row-title">${n.service}</div><div class="row-sub">${sub(n)}</div></div>
+        ${n.type === "confirm" ? `<button class="btn btn-soft" data-confirm aria-label="Confirm ${n.service}">Confirm</button>` : `<div class="row-end"><span>${n.type === "code" ? "2 min" : "3 min"}</span></div>`}
       </div>`).join("")}
     </div>
   </section>`;
@@ -298,10 +329,10 @@ function iosShell() {
       <div class="hero" style="padding-top:0">${statusBar(true)}
         <div class="hero-top">${addressChip(true)}<a class="avatar" aria-label="Profile and address" href="${link("address")}" style="text-decoration:none">A</a></div>
         <h1 class="sr">Inbox</h1>
-        ${codeHero("").replace('<section class="hero" aria-label="Newest code">', '<section aria-label="Newest code">').replace(/<\/section>\s*$/, "</section>")}
+        ${nowCard().replace('<section class="hero now"', '<section class="now"')}
       </div>
-      <div class="page float-card">${needsGroup()}${todayGroup()}</div>
-      ${tabs}</div>`;
+      <div class="page float-card">${todayGroup()}</div>
+      ${Q.has("card") ? "" : tabs}</div>`;
   }
   const pushed = PUSHED.includes(S), b = BACK[S];
   const nav = !pushed ? `<div class="ios-title"><h1 class="large-title">${titleFor(S)}</h1><a class="avatar" aria-label="Profile and address" href="${link("address")}" style="text-decoration:none">A</a></div>`
@@ -319,23 +350,23 @@ function androidShell() {
     : `<div class="appbar"><h1>${titleFor(S)}</h1><button class="icon-btn" aria-label="Search">${ic("search")}</button><span class="avatar" aria-label="Profile" style="margin-right:8px">A</span></div>`;
   let body;
   if (S === "inbox") {
-    body = `<div style="padding:0 16px 14px">${addressChip(false)}</div>${codeHero(`<div class="hero-top"></div>`)}
-      <div class="page float-card" style="margin-top:24px">${needsGroup()}${todayGroup()}</div>`;
+    body = `<div style="padding:0 16px 14px">${addressChip(false)}</div>${nowCard()}
+      <div class="page float-card" style="margin-top:24px">${todayGroup()}</div>`;
   } else body = `<div class="page" style="padding-top:${isDetail ? 16 : 4}px">${bodyFor(S)}</div>`;
   return `<div class="phone android ${S === "request" ? "no-tabs" : ""}">${statusBar(false)}${bar}${body}${S === "request" ? '<div class="gesture"></div>' : nav}</div>`;
 }
 
 function webShell() {
-  const nav = TABS.map(([k, l, i]) => `<button data-href="${link(k)}" ${tabOf(S) === k ? 'aria-current="page"' : ""}>${ic(i)}${l}${k === "inbox" ? '<span class="count">2</span>' : ""}</button>`).join("");
+  const nav = TABS.map(([k, l, i]) => `<button data-href="${link(k)}" ${tabOf(S) === k ? 'aria-current="page"' : ""}>${ic(i)}${l}${k === "inbox" ? '<span class="count">4</span>' : ""}</button>`).join("");
   const listInbox = `<div class="listcol-head"><h1 class="title2">Inbox</h1><button class="icon-btn" aria-label="Filter">${ic("sliders")}</button></div>
     <div class="search">${ic("search")} Search codes, services, receipts</div>
     ${needsGroup()}${todayGroup()}`;
   let list, detail;
   if (S === "inbox" || S === "detail") {
     list = listInbox;
-    detail = S === "detail" ? detailBody() : `${codeHero(`<div class="hero-top"></div>`)}
+    detail = S === "detail" ? detailBody() : `<div id="webNow">${nowCard([NOW[0]])}</div>
       <div class="group facts">
-        <div class="row"><span class="k">From</span><span class="v">security@streamly.example</span></div>
+        <div class="row"><span class="k">From</span><span class="v" id="factFrom">security@streamly.example</span></div>
         <div class="row"><span class="k">Received</span><span class="v">Today, 13:41</span></div>
         <div class="row"><span class="k">Sent to</span><span class="v">${ADDRESS}</span></div>
       </div>
@@ -437,22 +468,70 @@ document.addEventListener("click", (e) => {
   if (!Q.has("still")) setInterval(() => { if (SETUP.left > 0) { SETUP.left--; draw(); } }, 1000);
 })();
 
-/* Live expiry: the curve drains and the dot travels toward the start. */
+/* Time left: straight bars empty from right to left; under a minute they turn amber. */
 (function tick() {
-  const live = document.getElementById("curveLive"), dot = document.getElementById("curveDot");
-  if (!live) return;
-  const place = () => {
-    const frac = CODE.left / CODE.total, len = live.getTotalLength();
-    live.style.strokeDashoffset = 1000 - frac * 1000;
-    const pt = live.getPointAtLength(len * frac);
-    dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
-    Motion.roll(document.getElementById("expLeft"), CODE.left > 0 ? mmss(CODE.left) : "Expired");
-    document.getElementById("expLabel").textContent = CODE.left > 0 ? (CODE.left < 60 ? "almost expired" : "until it expires") : "Ask for a new code";
-    if (CODE.left <= 0) { document.getElementById("code").classList.add("is-expired"); const b = document.getElementById("copyCode"); b.disabled = true; b.style.opacity = .6; }
-  };
-  place();
-  if (!Q.has("still")) setInterval(() => { if (CODE.left > 0) { CODE.left--; place(); } }, 1000);
+  const live = Object.values(NOW_ITEMS).filter((it) => it.total !== undefined && it.left > 0);
+  const paint = (it) => document.querySelectorAll(`[data-timer="${it.id}"]`).forEach((t) => {
+    const low = it.type === "code" && it.left > 0 && it.left < 60, gone = it.left <= 0;
+    t.querySelector(".track i").style.width = ((it.left / it.total) * 100).toFixed(2) + "%";
+    t.classList.toggle("is-low", low); t.classList.toggle("is-gone", gone);
+    t.querySelector("[data-tlabel]").textContent = gone ? "Expired" : it.type === "code" ? (low ? "Almost expired" : "Expires in") : "Link valid for";
+    const left = t.querySelector("[data-tleft]");
+    if (gone) left.textContent = ""; else Motion.roll(left, it.type === "code" ? mmss(it.left) : LONG(it.left));
+    if (gone && it.type === "code") {
+      const slide = t.closest(".now-slide");
+      slide.querySelector(".now-big").classList.add("is-expired");
+      const b = slide.querySelector("[data-copy]");
+      if (b) { b.removeAttribute("data-copy"); b.disabled = true; b.innerHTML = `Ask ${it.service} for a new code`; }
+    }
+  });
+  live.forEach(paint);
+  if (!Q.has("still")) setInterval(() => live.forEach((it) => { if (it.left > 0) { it.left--; paint(it); } }), 1000);
 })();
+
+/* Now card: swipe between items; capsule dots follow. */
+function wireNow(root = document) {
+  root.querySelectorAll(".now").forEach((card) => {
+    const track = card.querySelector(".now-track"), dots = [...card.querySelectorAll(".pager button")];
+    if (!dots.length) return;
+    const sync = () => { const i = Math.round(track.scrollLeft / track.clientWidth); dots.forEach((d, j) => d.setAttribute("aria-selected", String(i === j))); };
+    track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
+    dots.forEach((d, i) => d.addEventListener("click", () => track.scrollTo({ left: i * track.clientWidth, behavior: Motion.calm ? "auto" : "smooth" })));
+  });
+}
+wireNow();
+
+/* Web: selecting a row fills the card. */
+document.addEventListener("click", (e) => {
+  const row = e.target.closest("[data-select]");
+  if (!row || e.target.closest("button")) return;
+  const holder = document.getElementById("webNow");
+  if (!holder) return;
+  document.querySelectorAll("[data-select]").forEach((r) => r.classList.toggle("is-selected", r === row));
+  holder.innerHTML = nowCard([NOW_ITEMS[row.dataset.select]]);
+  holder.querySelectorAll("[data-roll] > span, [data-roll-amount] > span").forEach((g, i) => Motion.roll(g, g.textContent, { from: 0, offset: i * 140 }));
+  const it = NOW_ITEMS[row.dataset.select];
+  if (it.total !== undefined && it.left > 0) { const t = holder.querySelector(".track i"); if (t) t.style.width = ((it.left / it.total) * 100).toFixed(2) + "%"; }
+  document.getElementById("factFrom").textContent = `no-reply@${(it.service || "subbox").toLowerCase()}.example`;
+});
+
+/* Request login: the card turns into the new code, in place. */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-login]");
+  if (!b || b.classList.contains("is-done")) return;
+  b.classList.add("is-done");
+  Motion.morph(b, '<span class="spin" aria-hidden="true"></span>Requesting');
+  setTimeout(() => {
+    const slide = b.closest(".now-slide");
+    const fresh = { ...NOW_ITEMS.code, id: "code2", code: "730518", kind: "Login code", fact: "Just now · from your new account", left: 600 };
+    NOW_ITEMS.code2 = fresh;
+    const tmp = document.createElement("div"); tmp.innerHTML = nowSlide(fresh, 1, 1);
+    const ns = tmp.firstElementChild; ns.setAttribute("aria-label", slide.getAttribute("aria-label"));
+    slide.replaceWith(ns);
+    ns.querySelectorAll("[data-roll] > span").forEach((g, i) => Motion.roll(g, g.textContent, { from: 0, offset: i * 160 }));
+    toast("Login code arrived");
+  }, 900);
+});
 
 /* Tabs: let the highlight glide before the page changes. */
 document.addEventListener("click", (e) => {
@@ -461,7 +540,7 @@ document.addEventListener("click", (e) => {
 });
 
 /* Numbers that arrive: the code and the monthly total roll in like an odometer. */
-document.querySelectorAll("#code > span").forEach((g, i) => Motion.roll(g, g.textContent, { from: 0, offset: 120 + i * 160 }));
+document.querySelectorAll(".now-slide:first-child [data-roll] > span, .now-slide:first-child [data-roll-amount] > span").forEach((g, i) => Motion.roll(g, g.textContent, { from: 0, offset: 120 + i * 160 }));
 const total = document.getElementById("total");
 if (total) Motion.roll(total, total.textContent, { from: 0, offset: 150, stagger: 40 });
 

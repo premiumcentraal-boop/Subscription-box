@@ -28,6 +28,11 @@
   .dev figcaption { font-size: 14px; font-weight: 600; color: var(--label); }
   .dev figcaption span { color: var(--label-2); font-weight: 400; }
   figure { margin: 0; }
+  .states { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .states figure { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+  .states figcaption { font-size: 14px; font-weight: 600; }
+  .crop { width: 100%; max-width: 330px; aspect-ratio: 390 / 430; border-radius: 28px; overflow: hidden; box-shadow: var(--shadow-2); position: relative; }
+  .crop iframe { width: 390px; height: 430px; transform-origin: 0 0; position: absolute; top: 0; left: 0; pointer-events: auto; }
   .row-devices.small { zoom: .74; gap: 32px; }
   .iphone { width: 390px; height: 844px; border-radius: 56px; overflow: hidden; box-shadow: 0 0 0 10px #17100F, 0 0 0 11px #3A2E30, var(--shadow-2); position: relative; background: #fff; margin: 11px; }
   .iphone::after { content: ""; position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 122px; height: 35px; border-radius: 20px; background: #000; z-index: 5; }
@@ -59,11 +64,26 @@
 
   <section>
     <h2 class="b">Inbox on every platform</h2>
-    <p class="lede">The newest code is the largest thing on screen, with its expiry and a single Copy button. Below it: what needs you, then today. Each platform uses its own navigation, but the content and order are the same.</p>
+    <p class="lede">The top card shows what needs you now, whatever it is. Swipe through them; the capsule dots show how many are waiting. Below it is today's history. Each platform uses its own navigation, but the content and order are the same.</p>
     <div class="row-devices">
       <figure class="dev"><div class="iphone"><iframe title="iPhone inbox" src="app.html?p=ios&s=inbox"></iframe></div><figcaption>iPhone <span>· Inbox</span></figcaption></figure>
       <figure class="dev"><div class="pixel"><iframe title="Android inbox" src="app.html?p=android&s=inbox"></iframe></div><figcaption>Android <span>· Inbox</span></figcaption></figure>
       <figure class="dev"><div class="iphone theme-dark-frame"><iframe title="iPhone inbox dark" src="app.html?p=ios&s=inbox&theme=dark"></iframe></div><figcaption>iPhone <span>· Dark appearance</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="b">One card for everything that arrives</h2>
+    <p class="lede">Every item uses the same layout: where it came from, one big thing, one fact, the time left if it expires, and one button. The time left is a straight bar that empties from right to left with the time written out. It turns amber in the last minute.</p>
+    <div class="states">
+      <figure><div class="crop"><iframe title="Code" src="app.html?p=ios&s=inbox&card&latest=code"></iframe></div><figcaption>Sign-in code</figcaption></figure>
+      <figure><div class="crop"><iframe title="Expiring" src="app.html?p=ios&s=inbox&card&latest=expiring"></iframe></div><figcaption>Last minute</figcaption></figure>
+      <figure><div class="crop"><iframe title="Expired" src="app.html?p=ios&s=inbox&card&latest=expired&still"></iframe></div><figcaption>Expired</figcaption></figure>
+      <figure><div class="crop"><iframe title="Confirm" src="app.html?p=ios&s=inbox&card&latest=confirm"></iframe></div><figcaption>Confirmation link</figcaption></figure>
+      <figure><div class="crop"><iframe title="Login ready" src="app.html?p=ios&s=inbox&card&latest=login"></iframe></div><figcaption>New login ready</figcaption></figure>
+      <figure><div class="crop"><iframe title="Payment" src="app.html?p=ios&s=inbox&card&latest=payment"></iframe></div><figcaption>Payment received</figcaption></figure>
+      <figure><div class="crop"><iframe title="Renewal" src="app.html?p=ios&s=inbox&card&latest=renewal"></iframe></div><figcaption>Renewal</figcaption></figure>
+      <figure><div class="crop"><iframe title="All caught up" src="app.html?p=ios&s=inbox&card&latest=clear"></iframe></div><figcaption>All caught up</figcaption></figure>
     </div>
   </section>
 
@@ -119,7 +139,7 @@
       <div class="sw" style="background:#FDF6F7;color:#2A0A13">50<span>#FDF6F7</span></div>
     </div>
     <div class="roles">
-      <div class="role"><i style="background:var(--hero)"></i><div><b>Code hero</b><span>700 → 500 → blush</span></div></div>
+      <div class="role"><i style="background:var(--hero-solid)"></i><div><b>Needs you now</b><span>700 → 500, white text ≥5.8:1</span></div></div>
       <div class="role"><i style="background:#2A0A13"></i><div><b>Primary button</b><span>950, white label 18:1</span></div></div>
       <div class="role"><i style="background:#FBEDEF"></i><div><b>Soft action</b><span>100 with 800 label 11.9:1</span></div></div>
       <div class="role"><i style="background:#F7F1F1"></i><div><b>Background</b><span>Warm grey #F7F1F1</span></div></div>
@@ -143,11 +163,16 @@
     <h2 class="b">Principles</h2>
     <div class="principles">
       <div class="pr"><h3>One tap per job</h3><p>Copy a code, confirm a link, copy your address. Each is one button, and none needs the original email.</p></div>
-      <div class="pr"><h3>Gradient means a live timer</h3><p>The wine gradient appears only where a clock is running: the code that expires and the 5-minute account setup. Everything else is a quiet grouped list, with the accent kept for actions.</p></div>
+      <div class="pr"><h3>Gradient means "needs you now"</h3><p>The wine gradient appears only on the card for what needs you now and on the 5-minute account setup. Everything else is a quiet grouped list, with the accent kept for actions.</p></div>
       <div class="pr"><h3>Same product, native feel</h3><p>A floating tab bar on iPhone, a navigation bar on Android, a sidebar on desktop. Content, order and tokens are shared.</p></div>
     </div>
   </section>
 
 </div>
+<script>
+  // Scale cropped phone frames to their box
+  const fit = () => document.querySelectorAll(".crop").forEach((c) => { const f = c.querySelector("iframe"); f.style.transform = `scale(${c.clientWidth / 390})`; });
+  addEventListener("resize", fit); fit();
+</script>
 </body>
 </html>
