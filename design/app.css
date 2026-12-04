@@ -556,3 +556,4 @@ a.row { color: inherit; text-decoration: none; }
   .logo, .hero-from .logo, .detail-head .logo { border-radius: calc(var(--sz) * .34); corner-shape: squircle; }
   .logo::after { corner-shape: inherit; }
 }
+

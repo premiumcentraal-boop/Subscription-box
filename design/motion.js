@@ -2,6 +2,14 @@
    Behaviours are written for this project. The ideas come from Bencho, Animate UI and React Bits;
    no code is taken from them. Timings and curves come from tokens.css. */
 
+/* Cross-page view transitions: a transition skipped by the browser (fast navigation, size change) is not an error. */
+["pageswap", "pagereveal"].forEach((type) => addEventListener(type, (e) => {
+  const v = e.viewTransition; if (!v) return;
+  /* Only the website's own pages animate between each other; leaving for the app is a plain navigation. */
+  if (type === "pageswap" && e.activation && !/\/site\//.test(e.activation.entry?.url || "")) v.skipTransition();
+  [v.ready, v.finished, v.updateCallbackDone].forEach((p) => p && p.catch(() => {}));
+}));
+
 const Motion = (() => {
   const Q = new URLSearchParams(location.search);
   const still = Q.has("still");

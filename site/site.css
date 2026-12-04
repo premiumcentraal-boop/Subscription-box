@@ -425,7 +425,7 @@ section.band { padding: clamp(72px, 10vw, 140px) 0; position: relative; }
 @media (max-width: 1060px) {
   .hero-grid { grid-template-columns: 1fr; }
   .hero-copy { max-width: 680px; }
-  .stage { height: 520px; }
+  .stage { height: 520px; width: min(620px, 100%); margin-inline: auto; }
   .c-2 { grid-column: span 3; } .c-4 { grid-column: span 6; }
 }
 @media (max-width: 860px) {
