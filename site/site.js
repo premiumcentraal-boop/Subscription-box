@@ -7,7 +7,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const icon = (id, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
-  const DOMAIN = "subbox.mail";
+  const DOMAIN = "subbox.nl";
   /* View transition with a plain fallback; a skipped or aborted transition is not an error. */
   const vt = (fn) => {
     if (!document.startViewTransition || calm || document.hidden) { fn(); return; }

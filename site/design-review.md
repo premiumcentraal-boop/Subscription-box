@@ -56,6 +56,6 @@ The site as shipped in commit 80a8627, reviewed at 1440, 768 and 390 px, light a
 21. **Infinite animations run when nobody can see them.** The float and dash animations keep the GPU busy offscreen. That costs battery on phones and is jank-prone on low-end devices.
     **Fix:** decoration pauses when out of view.
 22. **There is no social preview image or touch icon.** Shared links show a blank card, which hurts launch reach.
-    **Fix:** og.png at 1200×630 rendered from the hero, plus apple-touch-icon.png.
+    **Fix:** og.jpg at 1200×630 rendered from the hero, plus apple-touch-icon.png.
 
 Status: all 22 done. Before/after evidence is in `.design-run/polish/`.

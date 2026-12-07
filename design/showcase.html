@@ -156,12 +156,12 @@ footer{color:var(--ink2);font-size:14px;border-top:1px solid var(--line)}
 <section class="band webband"><div class="wrap">
   <h2>On the desktop, list and detail side by side.</h2>
   <p class="lede">The same app in a browser: your address in the sidebar, the list in the middle, the selected item on the right. Click a service to see its login.</p>
-  <div class="dev-wrap" id="deskWrap"><div class="dev web" id="desk"><div class="bar"><i></i><i></i><i></i><em>app.subbox.mail/services</em></div><iframe title="Subbox on the web, live" src="app.html?p=web&s=services"></iframe></div></div>
+  <div class="dev-wrap" id="deskWrap"><div class="dev web" id="desk"><div class="bar"><i></i><i></i><i></i><em>app.subbox.nl/services</em></div><iframe title="Subbox on the web, live" src="app.html?p=web&s=services"></iframe></div></div>
 </div></section>
 
 <footer class="band"><div class="wrap">
   <div class="notes">
-    <div><h3>Sample data</h3><p>Codes, logins, passwords and dates are made up. "Subbox" and subbox.mail are placeholder names.</p></div>
+    <div><h3>Sample data</h3><p>Codes, logins, passwords and dates are made up. "Subbox" and subbox.nl are placeholder names.</p></div>
     <div><h3>Prices</h3><p>Netherlands list prices as of December 2026, taken from price comparison sites. Check each service before launch.</p></div>
     <div><h3>Logos and colours</h3><p>Netflix, Spotify and Apple TV glyphs from Simple Icons (CC0). The others use lettermarks until official artwork is added. Marks belong to their owners and only identify the service.</p></div>
   </div>
@@ -188,7 +188,7 @@ const JOURNEY = {
   new: [["support", "Support", "Two ways in: a new subscription or a replacement."], ["request&kind=new&state=filled", "Service and plan", "Netflix Standard, €15.99 a month. Try another service."], ["setup&svc=netflix&kind=new", "5-minute setup", "Created, routed to your box, sign-in tested."], ["setup&svc=netflix&kind=new&state=ready", "Ready", "Request login and the code lands on Home."]],
   fix: [["support", "Support", "Tap Replace a broken account."], ["request&state=filled", "What went wrong", "Pick the service and the reason. Notes are optional."], ["setup&svc=hbomax", "5-minute setup", "A fresh account, routed to the same address."], ["setup&svc=netflix&state=ready", "Ready", "Request login to get the sign-in code."]],
 };
-const SB = '<div class="sb" aria-hidden="true"><span>9:41</span><svg width="44" height="12" viewBox="0 0 44 12" fill="currentColor"><path d="M1 11h3V8H1zm4.5 0h3V5.5h-3zM10 11h3V3h-3zm4.5 0h3V0h-3z"/><rect x="21" y=".7" width="20" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="22.8" y="2.5" width="14.5" height="7" rx="1.8"/></svg></div>', TB = '<div class="tb" aria-hidden="true"><em>app.subbox.mail</em><i></i></div>';
+const SB = '<div class="sb" aria-hidden="true"><span>9:41</span><svg width="44" height="12" viewBox="0 0 44 12" fill="currentColor"><path d="M1 11h3V8H1zm4.5 0h3V5.5h-3zM10 11h3V3h-3zm4.5 0h3V0h-3z"/><rect x="21" y=".7" width="20" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="22.8" y="2.5" width="14.5" height="7" rx="1.8"/></svg></div>', TB = '<div class="tb" aria-hidden="true"><em>app.subbox.nl</em><i></i></div>';
 const SVC = [["spotify", "Premium Individual", "€13.99"], ["videoland", "Plus", "€11.99"], ["netflix", "Standard", "€15.99"], ["disney", "Standard", "€10.99"], ["hbomax", "Premium", "€16.99"]];
 const st = { p: "ios", t: "light", s: "inbox" };
 const $ = (id) => document.getElementById(id);
@@ -225,7 +225,7 @@ function pick(i, push) {
 function setPlat(p) {
   st.p = p; dev.className = "dev " + p; stage.classList.toggle("is-web", p === "web");
   dev.querySelectorAll(".bar, .sb, .tb").forEach((x) => x.remove());
-  if (p === "web") dev.insertAdjacentHTML("afterbegin", '<div class="bar"><i></i><i></i><i></i><em>app.subbox.mail</em></div>');
+  if (p === "web") dev.insertAdjacentHTML("afterbegin", '<div class="bar"><i></i><i></i><i></i><em>app.subbox.nl</em></div>');
   if (p === "mweb") { dev.insertAdjacentHTML("afterbegin", SB); dev.insertAdjacentHTML("beforeend", TB); }
   document.querySelectorAll("#plat button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p === p)));
   load(); fitDev();

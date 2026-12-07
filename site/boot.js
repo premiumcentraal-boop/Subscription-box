@@ -3,6 +3,8 @@
   var d = document.documentElement, q = new URLSearchParams(location.search), m = matchMedia("(prefers-color-scheme: dark)"), p;
   d.classList.add("js");
   try { p = q.get("theme") || localStorage.getItem("subbox-theme"); } catch (e) { p = q.get("theme"); }
+  /* The iOS and Android mock-ups on the design boards are pictures of the native apps: they change only with ?theme. */
+  if (/^(ios|android)$/.test(q.get("p") || "")) p = q.get("theme") || "light";
   p = p || "auto";
   window.__applyTheme = function (v) {
     p = v; d.dataset.themePref = v;

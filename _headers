@@ -1,0 +1,30 @@
+# Security and caching headers for Cloudflare Pages (Netlify reads the same format).
+# The strict policy covers what ships: the website (/site/) and the web app (/design/app.html and its files).
+# The design boards in /design/ (index, showcase, motion) are internal and should not be deployed.
+
+/*
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=(), publickey-credentials-get=(self), clipboard-write=(self)
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  X-Frame-Options: SAMEORIGIN
+
+/site/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
+/design/app.html
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache
+
+/design/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /design/
+
+/design/*.css
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/design/*.js
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400

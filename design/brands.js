@@ -27,7 +27,7 @@ const brandOf = (name) => BRANDS[name] || Object.values(BRANDS).find((b) => b.na
 /* App-icon tile with continuous-looking corners. size in px; lettermarks scale with the tile. */
 function logo(name, size = 40, cls = "") {
   const b = brandOf(name);
-  if (!b) return '<span class="logo ' + cls + '" style="--sz:' + size + 'px;background:var(--accent-soft);color:var(--accent)" aria-hidden="true"><b>' + (name && name !== "Other" ? String(name).slice(0, 1) : "+") + "</b></span>";
+  if (!b) return '<span class="logo ' + cls + '" style="--sz:' + size + 'px;background:var(--accent-soft);color:var(--accent)" aria-hidden="true"><b>' + (name && name !== "Other" ? String(name).slice(0, 1).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";") : "+") + "</b></span>";
   const inner = b.glyph
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="' + b.fg + '" d="' + b.glyph + '"/></svg>'
     : '<b class="lm-' + b.letters.length + '" style="color:' + b.fg + '">' + b.letters + "</b>";

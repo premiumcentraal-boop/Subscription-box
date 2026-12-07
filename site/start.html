@@ -12,6 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238E1B3A'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round' transform='translate(4 4)'%3E%3Cpath d='M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z'/%3E%3Cpath d='M4 8.5 12 13l8-4.5M12 13v7'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="site.css">
 <script src="boot.js"></script>
+<script type="speculationrules">{"prerender":[{"where":{"href_matches":"*.html*"},"eagerness":"moderate"}],"prefetch":[{"where":{"href_matches":"../design/app.html*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -47,7 +48,7 @@
       <form class="panel-body" id="f1" novalidate>
         <div class="field">
           <label for="name">Address</label>
-          <label class="input input-addr" id="nameBox" for="name"><input id="name" name="name" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" placeholder="yourname" aria-describedby="nameMsg"><span class="suffix">@subbox.mail</span><span class="state" id="nameState" aria-hidden="true"></span></label>
+          <label class="input input-addr" id="nameBox" for="name"><input id="name" name="name" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" placeholder="yourname" aria-describedby="nameMsg"><span class="suffix">@subbox.nl</span><span class="state" id="nameState" aria-hidden="true"></span></label>
           <p class="claim-msg" id="nameMsg" aria-live="polite">Letters, numbers, dots and dashes.</p>
         </div>
         <button class="btn btn-accent btn-lg btn-block" id="c1" type="submit">Continue <svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
@@ -122,7 +123,7 @@
     <div class="addr-pass g2-xl">
       <div class="ap-top"><span class="mark"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></span><span>Subbox</span><span class="ap-tag" id="apTag">Not reserved yet</span></div>
       <p class="ap-k">Your address</p>
-      <p class="ap-addr" aria-live="off"><span id="apName" class="ap-name">yourname</span><span class="ap-dom">@subbox.mail</span></p>
+      <p class="ap-addr" aria-live="off"><span id="apName" class="ap-name">yourname</span><span class="ap-dom">@subbox.nl</span></p>
     </div>
     <ol class="ap-steps" id="apSteps">
       <li data-s="1"><i aria-hidden="true"></i>Address reserved</li>

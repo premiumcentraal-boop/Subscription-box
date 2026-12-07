@@ -89,9 +89,15 @@ const Motion = (() => {
     if (!calm && Math.abs(w1 - w0) > 1) btn.animate([{ width: w0 + "px" }, { width: w1 + "px" }], { duration: 460, easing: getComputedStyle(document.documentElement).getPropertyValue("--spring-slide").trim() || "ease-out" });
   }
 
-  /* 4. Sliding highlight for tab bars, the web sidebar and segmented controls. */
-  function indicators() {
-    document.querySelectorAll(".tabbar-ios, .side-nav, .seg, .mw-tabs").forEach((bar) => {
+  /* 4. Sliding highlight for tab bars, the web sidebar and segmented controls.
+        Safe to call after every render: one resize listener serves the current bars.
+        Navigation bars move with the page change (View Transitions); segmented controls glide on click. */
+  let placers = [];
+  addEventListener("resize", () => placers.forEach((f) => f()));
+  function indicators(root = document) {
+    if (root === document) placers = [];
+    root.querySelectorAll(".tabbar-ios, .side-nav, .seg:not(.no-ind), .mw-tabs").forEach((bar) => {
+      if (bar.querySelector(":scope > .ind")) return;
       const items = [...bar.querySelectorAll(":scope > button")];
       const cur = () => items.find((b) => b.getAttribute("aria-current") === "page" || b.getAttribute("aria-pressed") === "true");
       if (!cur()) return;
@@ -104,10 +110,11 @@ const Motion = (() => {
         ind.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
       };
       place(cur(), false);
-      addEventListener("resize", () => place(cur(), false));
+      placers.push(() => place(cur(), false));
+      if (!bar.matches(".seg, .demo-tabs")) return;
       items.forEach((b) => b.addEventListener("click", () => {
         place(b, true);
-        if (bar.classList.contains("seg")) items.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        if (bar.matches(".seg")) items.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       }));
     });
   }
@@ -128,7 +135,8 @@ const Motion = (() => {
   /* 6. Spotlight: on pointer devices, a soft light follows the cursor across gradient cards. */
   function spotlight() {
     if (!matchMedia("(hover: hover)").matches) return;
-    document.querySelectorAll(".hero").forEach((h) => {
+    document.querySelectorAll(".hero:not([data-lit])").forEach((h) => {
+      h.dataset.lit = "";
       h.addEventListener("pointermove", (e) => {
         const r = h.getBoundingClientRect();
         h.style.setProperty("--mx", e.clientX - r.left + "px");
@@ -141,13 +149,16 @@ const Motion = (() => {
 
   /* 7. Toggle: thumb stretches while it travels. */
   function toggles() {
-    document.querySelectorAll(".toggle").forEach((t) => t.addEventListener("click", () => {
-      t.setAttribute("aria-checked", String(t.getAttribute("aria-checked") !== "true"));
-      if (calm) return;
-      t.classList.remove("moving"); void t.offsetWidth; t.classList.add("moving");
-    }));
+    document.querySelectorAll(".toggle:not([data-wired])").forEach((t) => {
+      t.setAttribute("data-wired", "");
+      t.addEventListener("click", () => {
+        t.setAttribute("aria-checked", String(t.getAttribute("aria-checked") !== "true"));
+        if (calm) return;
+        t.classList.remove("moving"); void t.offsetWidth; t.classList.add("moving");
+      });
+    });
   }
 
   function init() { indicators(); enter(); spotlight(); toggles(); }
-  return { roll, copied, morph, init, CHECK, calm, still };
+  return { roll, copied, morph, init, indicators, enter, spotlight, toggles, CHECK, calm, still };
 })();

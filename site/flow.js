@@ -172,6 +172,8 @@
       window.__vt(swap);
     };
     const pk = $("#siPasskey"), err = $("#siErr");
+    /* Arrived from "Sign out" in the app: confirm it, then drop the flag so a reload does not repeat it. */
+    if (Q.has("out")) { setTimeout(() => window.__toast("You're signed out"), calm ? 0 : 350); history.replaceState(null, "", location.pathname); }
     pk.addEventListener("click", () => {
       err.hidden = true; busy(pk, "Waiting for your device");
       /* API: navigator.credentials.get(options from POST /signin/begin) */
