@@ -298,15 +298,18 @@ const factsFor = (it) => h`<div class="row"><span class="k">From</span><span cla
   <div class="row"><span class="k">Received</span><span class="v">${clock(it.at)}</span></div>
   <div class="row"><span class="k">Sent to</span><span class="v">${ADDRESS}</span></div>`;
 
-function servicesBody() {
-  const total = SERVICES.reduce((a, x) => a + x.price, 0), cur = acc();
+function servicesTotal() {
+  const total = SERVICES.reduce((a, x) => a + x.price, 0);
   return h`<div class="total">
       <p class="subhead">Every month</p>
       <p class="big"><span id="total">${eur(total)}</span><small>/ month</small></p>
       <div class="bar" aria-hidden="true">${SERVICES.map((x) => h`<span style="flex:${x.price};background:${BRANDS[x.id].chart}"></span>`)}</div>
       <p class="footnote" style="margin-top:8px">${SERVICES.length} services · Spotify renews tomorrow</p>
-    </div>
-    <section aria-labelledby="svc">
+    </div>`;
+}
+function servicesList() {
+  const cur = acc();
+  return h`<section aria-labelledby="svc">
       <h2 class="section-label" id="svc">Your services <span class="footnote">By next payment</span></h2>
       <div class="group svc-list">${SERVICES.map((x) => { const sel = P === "web" && !NARROW && tabOf(S) === "services" && x === cur; return h`
         <a class="row row-link svc-row brand-scope ${sel ? "is-selected" : ""}" style="${brandVars(x.id)}" href="${link("account", { svc: x.id })}" data-account="${x.id}" ${raw(sel ? 'aria-current="true"' : "")}>${L(x.id, 48)}
@@ -402,18 +405,20 @@ function addressBody() {
     </div>`;
 }
 
-function supportBody() {
-  const sel = (r) => P === "web" && !NARROW && S === "setup" && currentReq() === r;
+function supportCard() {
   return h`<section class="req-card">
       <span class="req-icon">${ic("tv")}</span>
       <h2 class="title2">Streaming accounts</h2>
-      <p class="subhead">Start a new subscription or replace one that stopped working. We set it up and route it to <b style="color:var(--label)">${ADDRESS}</b>. Ready in about 5 minutes.</p>
+      <p class="subhead">Start a new subscription or replace one that stopped working. We set it up and route it to <b class="addr-strong">${ADDRESS}</b>. Ready in about 5 minutes.</p>
       <div class="req-actions">
         <a class="btn btn-strong btn-block" href="${link("request", { kind: "new" })}" id="startNew">${ic("plus")} New subscription</a>
         <a class="btn btn-soft btn-block" href="${link("request")}" id="startRequest">Replace a broken account</a>
       </div>
-    </section>
-    <section aria-labelledby="reqs">
+    </section>`;
+}
+function supportRest() {
+  const sel = (r) => P === "web" && !NARROW && S === "setup" && currentReq() === r;
+  return h`<section aria-labelledby="reqs">
       <h2 class="section-label" id="reqs">Your requests</h2>
       <div class="group">${REQUESTS.map((r) => { const left = leftOf(r); return h`
         <a class="row row-link ${sel(r) ? "is-selected" : ""}" href="${link("setup", { svc: r.svc, kind: r.kind === "new" ? "new" : null })}">${L(nameOf(r.svc))}<div class="row-main"><div class="row-title">${nameOf(r.svc)}</div><div class="row-sub">${r.kind === "new" ? "New subscription" : left > 0 ? "Replacement in progress" : "Replacement ready"}</div></div><div class="row-end" data-req-left="${r.svc}">${reqTag(left)}</div>${ic("chev", "chev")}</a>`; })}
@@ -427,6 +432,12 @@ function supportBody() {
       </div>
     </section>`;
 }
+const servicesBody = () => h`${servicesTotal()}${servicesList()}`;
+const supportBody = () => h`${supportCard()}${supportRest()}`;
+/* Services and Support open on the brand colour, like the Inbox: the summary sits on the hero, the lists below it. */
+const BRAND_TABS = ["services", "support"];
+const brandHead = (s) => (s === "services" ? servicesTotal() : supportCard());
+const brandRest = (s) => (s === "services" ? servicesList() : supportRest());
 const reqTag = (left) => (left > 0 ? h`<span class="tag tag-warn">${mmss(left)} left</span>` : h`<span class="tag tag-ok">${ic("check")}Ready</span>`);
 
 function planRows(id, pick) {
@@ -551,6 +562,15 @@ function iosShell() {
       <div class="page float-card">${todayGroup()}</div>
       ${Q.has("card") ? "" : tabs}</div>`;
   }
+  if (BRAND_TABS.includes(S)) {
+    return h`<div class="phone ios">
+      <div class="hero brand-panel" style="padding-top:0">${statusBar(true)}
+        <div class="ios-title"><h1 class="large-title">${titleFor(S)}</h1><a class="avatar" aria-label="Profile and address" href="${link("address")}" style="text-decoration:none">A</a></div>
+        <div class="brand-pad">${brandHead(S)}</div>
+      </div>
+      <div class="page float-card">${brandRest(S)}</div>
+      ${tabs}</div>`;
+  }
   const pushed = PUSHED.includes(S), b = BACK[S];
   const nav = !pushed ? h`<div class="ios-title"><h1 class="large-title">${titleFor(S)}</h1><a class="avatar" aria-label="Profile and address" href="${link("address")}" style="text-decoration:none">A</a></div>`
     : h`<div class="ios-nav"><a class="back" href="${link(b[0])}" style="text-decoration:none">${S === "request" ? "" : ic("back")} ${b[1]}</a>${S === "address" ? h`<span class="headline" style="position:absolute;left:50%;transform:translateX(-50%)">Address</span>` : ""}</div>`;
@@ -575,6 +595,14 @@ function androidShell() {
       <div class="page float-card">${todayGroup()}</div>
       ${Q.has("card") ? "" : nav}</div>`;
   }
+  if (BRAND_TABS.includes(S)) {
+    return h`<div class="phone android">
+      <div class="hero brand-panel" style="padding-top:0">${statusBar(true)}${bar}
+        <div class="brand-pad">${brandHead(S)}</div>
+      </div>
+      <div class="page float-card">${brandRest(S)}</div>
+      ${nav}</div>`;
+  }
   const body = h`<div class="page" style="padding-top:${isDetail ? 16 : 4}px">${bodyFor(S)}</div>`;
   return h`<div class="phone android ${S === "request" ? "no-tabs" : ""} ${scopeCls()}" style="${scopeVars()}">${statusBar(false)}${bar}${body}${S === "request" ? raw('<div class="gesture"></div>') : nav}</div>`;
 }
@@ -590,10 +618,10 @@ function webShell() {
   } else if (S === "empty") {
     list = h`<div class="listcol-head"><h1 class="title2">Inbox</h1></div>`; detail = emptyBody();
   } else if (tabOf(S) === "support") {
-    list = h`<div class="listcol-head"><h1 class="title2">Support</h1></div>${supportBody()}`;
+    list = h`<div class="listcol-head"><h1 class="title2">Support</h1></div><div class="brand-panel brand-card">${supportCard()}</div>${supportRest()}`;
     detail = S === "setup" ? h`<div class="brand-scope" style="${brandVars(currentReq().svc)}">${setupBody()}</div>` : S === "address" ? addressBody() : requestBody();
   } else {
-    list = h`<div class="listcol-head"><h1 class="title2">Services</h1></div>${servicesBody()}`;
+    list = h`<div class="listcol-head"><h1 class="title2">Services</h1></div><div class="brand-panel brand-card">${servicesTotal()}</div>${servicesList()}`;
     detail = h`<div id="accDetail" class="brand-scope" style="${brandVars(acc().id)}">${accountBody()}</div>`;
   }
   return h`<div class="web s-${S}">
@@ -621,8 +649,11 @@ function mwebShell() {
   const tabs = pushed ? "" : h`<nav class="mw-tabs" aria-label="Main">${TABS.map(([k, l, i]) => h`<button data-href="${link(k)}" ${raw(tabOf(S) === k ? 'aria-current="page"' : "")}>${ic(i)}${l}${k === "inbox" ? countBadge() : ""}</button>`)}</nav>`;
   const body = S === "inbox"
     ? h`<h1 class="sr">Inbox</h1><section class="mw-hero ${SEARCH ? "is-plain" : ""}" aria-label="Needs you now"><div class="mw-tools ${SEARCH ? "is-searching" : ""}">${addressChip(true)}<button class="icon-btn mw-search-btn" data-search-open aria-label="Search your inbox">${ic("search")}</button>${searchBox()}</div><div id="nowSlot">${SEARCH ? "" : heroNow()}</div></section><div id="results">${results()}</div>`
-    : h`${pushed ? "" : h`<h1 class="large-title">${titleFor(S)}</h1>`}${bodyFor(S)}`;
-  return h`<div class="mweb s-${S} ${S === "inbox" && !SEARCH ? "is-on-hero" : ""} ${scopeCls()}" style="${scopeVars()}">
+    : BRAND_TABS.includes(S)
+      ? h`<section class="mw-hero brand-panel" aria-labelledby="pageTitle"><h1 class="large-title" id="pageTitle">${titleFor(S)}</h1>${brandHead(S)}</section>${brandRest(S)}`
+      : h`${pushed ? "" : h`<h1 class="large-title">${titleFor(S)}</h1>`}${bodyFor(S)}`;
+  const onHero = (S === "inbox" && !SEARCH) || BRAND_TABS.includes(S);
+  return h`<div class="mweb s-${S} ${onHero ? "is-on-hero" : ""} ${scopeCls()}" style="${scopeVars()}">
     <header class="mw-head"><div class="mw-bar">${top}<button class="avatar" popovertarget="acct" aria-label="Account menu">${ME.name[0]}</button></div>${tabs}</header>
     <main class="page mw-main">${body}</main>
     <footer class="mw-foot"><span class="brand-mark" aria-hidden="true">${ic("box")}</span><a href="../site/index.html#faq">Help</a><a href="../site/index.html#privacy">Privacy</a><a href="mailto:support@${ME.domain}">Contact</a><span>© 2026 Subbox</span></footer>

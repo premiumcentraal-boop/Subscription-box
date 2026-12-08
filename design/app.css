@@ -748,3 +748,41 @@ html[data-nav="back"]::view-transition-new(root) { animation: 380ms var(--spring
 .theme-dark .web .detailcol { background: radial-gradient(85% 440px at 50% -60px, color-mix(in srgb, var(--b-chart) 22%, transparent) 0%, transparent 72%), var(--surface); }
 .web :focus-visible { outline-color: var(--wine-300); }
 .web .side :focus-visible { outline-color: #fff; }
+
+/* ---------- Services and Support: the same brand hero as the Inbox ---------- */
+.addr-strong { color: var(--label); }
+.brand-panel { color: #fff; }
+.brand-panel .large-title, .brand-panel .title2, .brand-panel .total .big, .brand-panel .addr-strong { color: #fff; }
+.brand-panel .subhead, .brand-panel .footnote { color: rgba(255,255,255,.84); }
+.brand-panel .total .big small { color: rgba(255,255,255,.78); }
+.brand-panel .bar { background: rgba(255,255,255,.16); padding: 3px; height: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.brand-panel .req-card { background: none; box-shadow: none; padding: 0; border-radius: 0; gap: var(--s2); }
+.brand-panel .req-card .title2 { margin-top: var(--s1); }
+.brand-panel .req-icon { background: rgba(255,255,255,.18); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.26); }
+.brand-panel .req-actions { width: 100%; margin-top: var(--s2); display: flex; flex-direction: column; gap: var(--s2); }
+.brand-panel .btn-strong { background: #fff; color: var(--wine-800, #6E1229); }
+.brand-panel .btn-strong:hover { background: #fff; box-shadow: 0 8px 24px rgba(42,10,19,.22); }
+.brand-panel .btn-soft { background: rgba(255,255,255,.16); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.26); min-height: 48px; font-size: var(--t-body); }
+.brand-panel .btn-soft:hover { background: rgba(255,255,255,.24); }
+.theme-dark .brand-panel .btn-strong { color: #4A0C1D; }
+
+/* Phones: the page title already names it, so the card's icon goes */
+.mw-hero .req-icon, .ios > .hero .req-icon, .android > .hero .req-icon { display: none; }
+/* Phone web: title sits on the hero */
+.mw-hero.brand-panel { gap: var(--s2); }
+.mw-hero.brand-panel .large-title { margin-top: 0; }
+
+/* iPhone and Android: the hero holds the title and the summary; the list floats below */
+.brand-pad { padding: 0 var(--s4) var(--s5); position: relative; z-index: 1; }
+.ios > .hero.brand-panel, .android > .hero.brand-panel { border-radius: 0 0 32px 32px; background: var(--hero-solid); }
+.ios > .hero.brand-panel .avatar, .android > .hero.brand-panel .avatar { box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); }
+.android > .hero.brand-panel { margin: 0; box-shadow: none; }
+.android > .hero.brand-panel .appbar { color: #fff; }
+.android > .hero.brand-panel .appbar .icon-btn { color: #fff; }
+.ios > .float-card.page, .android > .float-card.page { margin: var(--s5) 0 0; padding-top: 0; }
+
+/* Desktop: the summary becomes a brand card at the top of the list */
+.brand-card { position: relative; isolation: isolate; overflow: hidden; background: var(--hero-solid); border-radius: var(--r-card); padding: var(--s5) var(--s5) var(--s5); box-shadow: var(--edge, 0 0 0 0 transparent), 0 12px 32px rgba(110,18,41,.18); margin-bottom: var(--s5); }
+.brand-card::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 60% at 10% 0%, rgba(255,255,255,.12), transparent 70%); }
+.brand-card .total { margin: 0; }
+@supports (corner-shape: superellipse(1.6)) { .brand-card { corner-shape: superellipse(1.6); } }
