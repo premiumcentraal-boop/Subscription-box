@@ -172,7 +172,7 @@ footer{color:var(--ink2);font-size:14px;border-top:1px solid var(--line)}
 {
 const SCREENS = [
   ["inbox", "Home", "Copy the code, swipe the card for confirmations, then tap Request login on the last card."],
-  ["services", "Services", "Five subscriptions, €69.95 a month, sorted by next payment. Tap one to see its login."],
+  ["services", "Services", "Five subscriptions at the €1.99 launch price (normally €69.95 a month), billed yearly, sorted by next payment. Tap one to see its login."],
   ["account&svc=netflix", "Netflix login", "Copy the email or password. The eye asks for Face ID, then the password decodes."],
   ["account&svc=spotify", "Spotify login", "Same screen, Spotify's colour. Every service gets its own."],
   ["support", "Support", "Start a new subscription, or replace an account that stopped working."],
@@ -197,7 +197,7 @@ const ids = SCREENS.map(([s]) => s.replace(/[^a-z]+/g, "-").replace(/-+$/, ""));
 
 $("screens").innerHTML = SCREENS.map(([s, name, tip], i) => `<li><button data-i="${i}" aria-current="${i === 0}"><span class="n">${i + 1}</span><strong>${name}</strong><small>${tip}</small></button></li>`).join("");
 $("states").innerHTML = STATES.map(([k, name, sub]) => `<figure class="state"><div class="crop"><iframe loading="lazy" title="${name}" src="app.html?p=ios&s=inbox&card&latest=${k}"></iframe></div><figcaption>${name}<span>${sub}</span></figcaption></figure>`).join("");
-$("tiles").innerHTML = SVC.map(([id, plan, price]) => { const b = BRANDS[id]; return `<button class="tile" data-svc="${id}" style="--hero:${b.hero};--on:${b.on}" aria-label="Open ${b.name} login in the live app">${logo(id, 44)}<b>${b.name}</b><span>${plan} · ${price} / month</span></button>`; }).join("");
+$("tiles").innerHTML = SVC.map(([id, plan, price]) => { const b = BRANDS[id]; return `<button class="tile" data-svc="${id}" style="--hero:${b.hero};--on:${b.on}" aria-label="Open ${b.name} login in the live app">${logo(id, 44)}<b>${b.name}</b><span>${plan} · <s>${price}</s> €1.99 / month</span></button>`; }).join("");
 
 function journey(k) {
   $("journey").innerHTML = JOURNEY[k].map(([s, name, sub]) => `<figure class="mini"><div class="ph"><iframe loading="lazy" title="${name}" src="app.html?p=ios&s=${s}"></iframe></div><figcaption>${name}<span>${sub}</span></figcaption></figure>`).join("");

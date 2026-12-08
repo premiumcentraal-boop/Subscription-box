@@ -45,8 +45,8 @@ const ME = { name: "Alex", local: "alex", domain: "subbox.nl" };
 const ADDRESS = `${ME.local}@${ME.domain}`;
 
 const TODAY = [
-  { service: "Spotify", title: "Spotify", sub: "Renews tomorrow", amount: "€13.99", tag: ["warn", "Tomorrow"] },
-  { service: "Videoland", title: "Videoland", sub: "Payment received", amount: "€11.99", time: "09:12" },
+  { service: "Spotify", title: "Spotify", sub: "Renews tomorrow · yearly", amount: "€23.88", tag: ["warn", "Tomorrow"] },
+  { service: "Videoland", title: "Videoland", sub: "Payment received · yearly", amount: "€23.88", time: "09:12" },
   { service: "Disney+", title: "Disney+", sub: "Login code · expired", time: "Yesterday" },
 ];
 /* Netherlands list prices, December 2026 (comparison sites; verify on each service before launch).
@@ -110,6 +110,10 @@ const CHECK = raw(Motion.CHECK);
 const fmtCode = (c) => h`<span>${c.slice(0, 3)}</span><span>${c.slice(3)}</span>`;
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const eur = (n) => "€" + n.toFixed(2);
+/* Launch offer: every subscription €1.99 a month, billed yearly. The normal price stays visible, crossed out. */
+const DEAL = 1.99, DEAL_YEAR = +(DEAL * 12).toFixed(2);
+const was = (n) => h`<s class="was"><span class="sr">Normally </span>${eur(n)}</s>`;
+const deal = (n) => h`${was(n)}<span class="deal">${eur(DEAL)}</span>`;
 const LONG = (sec) => (sec >= 3600 ? Math.round(sec / 3600) + " h" : mmss(sec));
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const KBD_COPY = IS_MAC ? "⌘C" : "Ctrl C";
@@ -127,8 +131,8 @@ const NOW_ITEMS = {
   confirm: item("confirm", { id: "c1", type: "confirm", service: "Prime Video", kind: "Confirm email", title: "Confirm your email", from: "no-reply@primevideo.example", ago: 14, fact: (it) => `${ago(it.at)} · finishes your sign-up`, total: 86400, left: 82800, action: "Confirm email" }),
   verify: item("verify", { id: "c2", type: "confirm", service: "Apple TV", kind: "Verify account", title: "Verify your new account", from: "no-reply@appletv.example", ago: 60, fact: (it) => `${ago(it.at)} · one tap, no email needed`, total: 86400, left: 79200, action: "Verify account" }),
   login: item("login", { type: "login", service: "Netflix", kind: "New account", title: "Your new login is ready", from: "hello@subbox.nl", ago: 3, fact: (it) => `Set up ${ago(it.at)} · routed to ${ADDRESS}`, action: "Request login" }),
-  payment: item("payment", { id: "pay", type: "amount", service: "Videoland", kind: "Payment received", amount: "€11.99", from: "billing@videoland.example", fact: "Today, 09:12 · Plus, monthly", action: "View receipt" }),
-  renewal: item("renewal", { id: "renew", type: "amount", service: "Spotify", kind: "Renews tomorrow", amount: "€13.99", from: "no-reply@spotify.example", fact: "Charged on 5 Dec · Premium Individual", action: "Review plan" }),
+  payment: item("payment", { id: "pay", type: "amount", service: "Videoland", kind: "Payment received", amount: "€23.88", from: "billing@videoland.example", fact: "Today, 09:12 · Plus, yearly · €1.99 a month", action: "View receipt" }),
+  renewal: item("renewal", { id: "renew", type: "amount", service: "Spotify", kind: "Renews tomorrow", amount: "€23.88", from: "no-reply@spotify.example", fact: "Charged on 5 Dec · Premium Individual, yearly · €1.99 a month", action: "Review plan" }),
   expired: item("expired", { id: "exp", type: "code", service: "Disney+", kind: "Login code", from: "no-reply@disneyplus.example", ago: 12, fact: (it) => `Arrived ${ago(it.at)}`, code: "771204", total: 600, left: 0 }),
   clear: item("clear", { type: "clear", kind: "", title: "All caught up", fact: "New codes and links land here first" }),
 };
@@ -299,12 +303,12 @@ const factsFor = (it) => h`<div class="row"><span class="k">From</span><span cla
   <div class="row"><span class="k">Sent to</span><span class="v">${ADDRESS}</span></div>`;
 
 function servicesTotal() {
-  const total = SERVICES.reduce((a, x) => a + x.price, 0);
+  const normal = SERVICES.reduce((a, x) => a + x.price, 0), n = SERVICES.length, total = n * DEAL;
   return h`<div class="total">
-      <p class="subhead">Every month</p>
-      <p class="big"><span id="total">${eur(total)}</span><small>/ month</small></p>
-      <div class="bar" aria-hidden="true">${SERVICES.map((x) => h`<span style="flex:${x.price};background:${BRANDS[x.id].chart}"></span>`)}</div>
-      <p class="footnote" style="margin-top:8px">${SERVICES.length} services · Spotify renews tomorrow</p>
+      <p class="subhead">Every month <span class="offer-pill">Launch price</span></p>
+      <p class="big"><span id="total">${eur(total)}</span><small>/ month</small>${was(normal)}</p>
+      <div class="bar" aria-hidden="true">${SERVICES.map((x) => h`<span style="flex:1;background:${BRANDS[x.id].chart}"></span>`)}</div>
+      <p class="footnote" style="margin-top:8px">Billed yearly, ${eur(n * DEAL_YEAR)} · you save ${eur(normal * 12 - n * DEAL_YEAR)}</p>
     </div>`;
 }
 function servicesList() {
@@ -314,7 +318,7 @@ function servicesList() {
       <div class="group svc-list">${SERVICES.map((x) => { const sel = P === "web" && !NARROW && tabOf(S) === "services" && x === cur; return h`
         <a class="row row-link svc-row brand-scope ${sel ? "is-selected" : ""}" style="${brandVars(x.id)}" href="${link("account", { svc: x.id })}" data-account="${x.id}" ${raw(sel ? 'aria-current="true"' : "")}>${L(x.id, 48)}
           <div class="row-main"><div class="row-title">${x.name}</div><div class="row-sub">${x.plan}</div></div>
-          <div class="svc-end"><span class="amount">${eur(x.price)}</span><span class="svc-next ${x.soon ? "is-soon" : ""}">${x.soon ? "Tomorrow" : x.next}</span></div>
+          <div class="svc-end"><span class="amount deal">${eur(DEAL)}</span><span class="svc-next">${was(x.price)}<span class="${x.soon ? "is-soon" : ""}">${x.soon ? "Tomorrow" : x.next}</span></span></div>
           ${ic("chev", "chev")}
         </a>`; })}
       </div>
@@ -331,7 +335,7 @@ function accountBody(x = acc()) {
       <div class="pass-top">${L(x.id, 52)}<span class="pass-plan">${x.plan}</span></div>
       <h1 class="pass-name">${x.name}</h1>
       <div class="pass-row">
-        <div><span class="pass-k">Every month</span><strong class="pass-v" data-roll-amount aria-label="${eur(x.price)}"><span>${eur(x.price)}</span></strong></div>
+        <div><span class="pass-k">Every month</span><strong class="pass-v" data-roll-amount aria-label="${eur(DEAL)} a month, normally ${eur(x.price)}"><span>${eur(DEAL)}</span><s class="was" aria-hidden="true">${eur(x.price)}</s></strong></div>
         <div><span class="pass-k">Next payment</span><strong class="pass-v">${x.soon ? "Tomorrow" : x.next}</strong></div>
       </div>
     </section>
@@ -364,7 +368,9 @@ function accountBody(x = acc()) {
       <div class="group facts">
         <div class="row"><span class="k">Plan</span><span class="v">${x.plan}</span></div>
         <div class="row"><span class="k">Next payment</span><span class="v">${x.soon ? "Tomorrow, " : ""}${x.next}</span></div>
-        <div class="row"><span class="k">Per year</span><span class="v">${eur(x.price * 12)}</span></div>
+        <div class="row"><span class="k">Price</span><span class="v">${deal(x.price)} / month</span></div>
+        <div class="row"><span class="k">Billed yearly</span><span class="v">${eur(DEAL_YEAR)} a year</span></div>
+        <div class="row"><span class="k">You save</span><span class="v save">${eur(x.price * 12 - DEAL_YEAR)} a year</span></div>
         <div class="row"><span class="k">Member since</span><span class="v">${x.since}</span></div>
       </div>
     </section>
@@ -443,12 +449,12 @@ const reqTag = (left) => (left > 0 ? h`<span class="tag tag-warn">${mmss(left)} 
 function planRows(id, pick) {
   if (!id) return h`<div class="row plan-empty"><span class="row-main footnote">Choose a service first</span></div>`;
   if (id === "other") return h`<div class="row plan-empty"><span class="row-main footnote">Tell us which service and plan below</span></div>`;
-  return PLANS[id].map(([n, pr], i) => h`<button class="row radio-row" role="radio" aria-checked="${pick === i}" data-plan="${n}" data-price="${pr}"><span class="radio" aria-hidden="true"></span><span class="row-main" style="font-size:var(--t-callout)">${n}</span><span class="amount">${eur(pr)}</span></button>`);
+  return PLANS[id].map(([n, pr], i) => h`<button class="row radio-row" role="radio" aria-checked="${pick === i}" data-plan="${n}" data-price="${pr}"><span class="radio" aria-hidden="true"></span><span class="row-main" style="font-size:var(--t-callout)">${n}</span><span class="amount">${deal(pr)}</span></button>`);
 }
 function requestBody() {
   const send = h`<div class="send-bar">
       <button class="btn btn-accent btn-block" id="send" ${raw(FILLED ? "" : "disabled")}>Send request</button>
-      <p class="footnote" id="sendNote">${KIND === "new" && FILLED ? "Netflix Standard · €15.99 / month · " : ""}The new account will arrive at ${ADDRESS}</p>
+      <p class="footnote" id="sendNote">${KIND === "new" && FILLED ? `Netflix Standard · ${eur(DEAL)} / month, billed yearly · ` : ""}The new account will arrive at ${ADDRESS}</p>
     </div>`;
   const note = h`<section aria-labelledby="q3">
       <h2 class="section-label" id="q3">Anything else? <span class="footnote">Optional</span></h2>
@@ -857,7 +863,7 @@ document.addEventListener("click", (e) => {
     const plan = document.querySelector('[data-pick="plan"] [aria-checked="true"]');
     const ok = KIND === "new" ? svc && (plan || svc.dataset.svc === "other") : svc && document.querySelector('[data-pick="reason"] [aria-checked="true"]');
     document.getElementById("send").disabled = !ok;
-    if (KIND === "new") document.getElementById("sendNote").textContent = (plan && svc ? `${nameOf(svc.dataset.svc)} ${plan.dataset.plan} · ${eur(+plan.dataset.price)} / month · ` : "") + `The new account will arrive at ${ADDRESS}`;
+    if (KIND === "new") document.getElementById("sendNote").textContent = (plan && svc ? `${nameOf(svc.dataset.svc)} ${plan.dataset.plan} · ${eur(DEAL)} / month, billed yearly · ` : "") + `The new account will arrive at ${ADDRESS}`;
   }
   const send = e.target.closest("#send");
   if (send && !send.disabled) {
