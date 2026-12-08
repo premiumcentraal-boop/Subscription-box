@@ -21,3 +21,16 @@ One page with its own router: tabs, inner pages and Back change the view without
 - **Security:** escaped-by-default rendering, the email sandbox and strict headers. See `../SECURITY.md`.
 
 Every server call is a stub marked `API:` in `app.js`.
+
+## Billing (test mode)
+
+Each service page has a **Billing** section (marked Test mode) and a **Cancel subscription** row.
+
+- **Pay invoice** (`?s=pay&svc=netflix`): the yearly invoice (normal price, launch discount, total, VAT), then iDEAL, card or Apple Pay / Google Pay. Card `4242 4242 4242 4242` pays and `4000 0000 0000 0002` is declined. A paid invoice shows a receipt you can download.
+- **Cancel** (`?s=cancel&svc=netflix`), three short steps:
+  1. What you'd give up, plus an optional reason.
+  2. An offer that fits the reason: €0.99 a month (too expensive), pause for 1–3 months (not watching), swap to another service (switching), or a free new account (not working).
+  3. Exactly what happens, then **Cancel subscription**.
+
+  "Keep" is the main button on every step, and "Continue cancelling" is always visible. Cancelling can be undone until the paid period ends.
+- In production, Stripe takes over behind the `Billing` object; see `SECURITY.md`.

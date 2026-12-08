@@ -44,6 +44,17 @@ The strict policy covers `/site/` and `/design/app.html`. The design boards (`de
 - Add `report-to` to the CSP and watch the reports.
 - Run dependency and secret scanning in CI, and do a penetration test before launch.
 
+## Payments (Stripe) and cancelling
+
+The app has a **test-mode** billing flow today (`Billing` in `design/app.js`): nothing is charged and no card data leaves the browser tab. Before real money moves:
+
+- **Never handle card numbers in our code.** Replace the test card fields with Stripe's Payment Element (mounted with the invoice's `client_secret`) or send people to the invoice's `hosted_invoice_url`. That keeps Subbox out of PCI scope (SAQ A).
+- **Server creates the invoice.** `POST /api/billing/invoices` creates and finalises a Stripe invoice for the yearly price; the browser never sends an amount.
+- **Trust webhooks, not the browser.** Mark an invoice paid only on Stripe's `invoice.paid` webhook, verified with the signing secret.
+- **CSP for Stripe.** Add `https://js.stripe.com` to `script-src` and `frame-src`, `https://hooks.stripe.com` to `frame-src` and `https://api.stripe.com` to `connect-src` in `_headers` for `/design/app.html`.
+- **iDEAL** is offered first (most Dutch payments); Stripe supports it in the same Payment Element.
+- **Cancelling** maps to `cancel_at_period_end`, a pause to `pause_collection`, the stay offer to a coupon. Every cancel screen keeps a plain "Continue cancelling" path, and it takes three screens at most: EU and Dutch consumer law (and the ACM) require cancelling to be as easy as signing up, without misleading pressure.
+
 ## Known limits
 - Browsers can't clear the clipboard safely, so a copied password stays on it until the user copies something else.
 - `style-src` allows inline styles, which the brand colours need. Inline scripts stay forbidden, which is what matters for XSS.

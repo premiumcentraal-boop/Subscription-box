@@ -80,6 +80,14 @@ const nameOf = (id) => (BRANDS[id] ? BRANDS[id].name : id === "other" ? "Other" 
 
 /* ---------- Icons (one set: 24px grid, 1.75 stroke, round caps) ---------- */
 const I = {
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h3"/>',
+  bank: '<path d="M3.5 9.5 12 4.5l8.5 5"/><path d="M5.5 10.5v6.5M9.5 10.5v6.5M14.5 10.5v6.5M18.5 10.5v6.5M3.5 19.5h17"/>',
+  wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M20 10h-3.5a2 2 0 0 0 0 4H20"/>',
+  receipt: '<path d="M6 3.5h12v17l-2.5-1.5-2 1.5-1.5-1.5-1.5 1.5-2-1.5L6 20.5z"/><path d="M9 8h6M9 11.5h6M9 15h3"/>',
+  pause: '<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>',
+  tag: '<path d="M3.5 12.3V5A1.5 1.5 0 0 1 5 3.5h7.3l8.1 8.1a1.5 1.5 0 0 1 0 2.1l-6.7 6.7a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/>',
+  swap: '<path d="M7 7.5h12m-3-3 3 3-3 3M17 16.5H5m3 3-3-3 3-3"/>',
+  gift: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11M12 9C10.5 5.5 6.5 5 6.5 7.5S10 9 12 9zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9z"/>',
   inbox: '<path d="M3.5 13.5 6 5.5h12l2.5 8V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 13.5H8l1.2 2.2h5.6l1.2-2.2h4.5"/>',
   services: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.5 10h17M7.5 14.5h4"/>',
   at: '<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 7"/>',
@@ -303,12 +311,13 @@ const factsFor = (it) => h`<div class="row"><span class="k">From</span><span cla
   <div class="row"><span class="k">Sent to</span><span class="v">${ADDRESS}</span></div>`;
 
 function servicesTotal() {
-  const normal = SERVICES.reduce((a, x) => a + x.price, 0), n = SERVICES.length, total = n * DEAL;
+  const live = SERVICES.filter((x) => !ACCT[x.id] || ACCT[x.id].state === "active");
+  const normal = live.reduce((a, x) => a + x.price, 0), n = live.length, total = live.reduce((a, x) => a + yearPrice(x) / 12, 0);
   return h`<div class="total">
       <p class="subhead">Every month <span class="offer-pill">Launch price</span></p>
       <p class="big"><span id="total">${eur(total)}</span><small>/ month</small>${was(normal)}</p>
       <div class="bar" aria-hidden="true">${SERVICES.map((x) => h`<span style="flex:1;background:${BRANDS[x.id].chart}"></span>`)}</div>
-      <p class="footnote" style="margin-top:8px">Billed yearly, ${eur(n * DEAL_YEAR)} · you save ${eur(normal * 12 - n * DEAL_YEAR)}</p>
+      <p class="footnote" style="margin-top:8px">Billed yearly, ${eur(total * 12)} · you save ${eur(normal * 12 - total * 12)}</p>
     </div>`;
 }
 function servicesList() {
@@ -318,7 +327,7 @@ function servicesList() {
       <div class="group svc-list">${SERVICES.map((x) => { const sel = P === "web" && !NARROW && tabOf(S) === "services" && x === cur; return h`
         <a class="row row-link svc-row brand-scope ${sel ? "is-selected" : ""}" style="${brandVars(x.id)}" href="${link("account", { svc: x.id })}" data-account="${x.id}" ${raw(sel ? 'aria-current="true"' : "")}>${L(x.id, 48)}
           <div class="row-main"><div class="row-title">${x.name}</div><div class="row-sub">${x.plan}</div></div>
-          <div class="svc-end"><span class="amount deal">${eur(DEAL)}</span><span class="svc-next">${was(x.price)}<span class="${x.soon ? "is-soon" : ""}">${x.soon ? "Tomorrow" : x.next}</span></span></div>
+          <div class="svc-end"><span class="amount deal">${eur(DEAL)}</span><span class="svc-next">${was(x.price)}${{ paused: h`<span class="is-state">Paused</span>`, cancelled: h`<span class="is-state">Ends ${x.next}</span>` }[st(x).state] || h`<span class="${x.soon ? "is-soon" : ""}">${x.soon ? "Tomorrow" : x.next}</span>`}</span></div>
           ${ic("chev", "chev")}
         </a>`; })}
       </div>
@@ -332,13 +341,14 @@ function accountBody(x = acc()) {
   const code = x.id === "netflix" ? NOW_ITEMS.code : null;
   return h`<section class="pass" aria-label="${x.name} subscription">
       <div class="pass-mark" aria-hidden="true">${L(x.id, 220, "pass-ghost")}</div>
-      <div class="pass-top">${L(x.id, 52)}<span class="pass-plan">${x.plan}</span></div>
+      <div class="pass-top">${L(x.id, 52)}<span class="pass-plan">${{ paused: "Paused", cancelled: "Cancelled" }[st(x).state] || x.plan}</span></div>
       <h1 class="pass-name">${x.name}</h1>
       <div class="pass-row">
         <div><span class="pass-k">Every month</span><strong class="pass-v" data-roll-amount aria-label="${eur(DEAL)} a month, normally ${eur(x.price)}"><span>${eur(DEAL)}</span><s class="was" aria-hidden="true">${eur(x.price)}</s></strong></div>
         <div><span class="pass-k">Next payment</span><strong class="pass-v">${x.soon ? "Tomorrow" : x.next}</strong></div>
       </div>
     </section>
+    ${statusBanner(x)}
     <section aria-labelledby="login-${x.id}">
       <h2 class="section-label" id="login-${x.id}">Login <span class="footnote">${ic("lock", "lock-ic")}Only on your devices</span></h2>
       <div class="group cred-group">
@@ -374,9 +384,11 @@ function accountBody(x = acc()) {
         <div class="row"><span class="k">Member since</span><span class="v">${x.since}</span></div>
       </div>
     </section>
+    ${billingSection(x)}
     <div class="group">
       <a class="row row-link" href="${link("inbox", { q: x.name })}"><span class="req-mini">${ic("mail")}</span><span class="row-main row-title" style="font-weight:500">All ${x.name} emails</span>${ic("chev", "chev")}</a>
       <a class="row row-link" href="${link("request", { svc: x.id })}"><span class="req-mini">${ic("support")}</span><div class="row-main"><div class="row-title" style="font-weight:500">Login not working?</div><div class="row-sub">Get a new account in about 5 minutes</div></div>${ic("chev", "chev")}</a>
+      ${st(x).state === "cancelled" ? "" : h`<a class="row row-link" href="${link("cancel", { svc: x.id })}" id="cancelOpen"><span class="req-mini">${ic("close")}</span><span class="row-main row-title" style="font-weight:500">Cancel subscription</span>${ic("chev", "chev")}</a>`}
     </div>`;
 }
 
@@ -508,17 +520,201 @@ function emptyBody() {
     </div>`;
 }
 
+/* ---------- Billing: payments (test mode) and cancelling ----------
+   Today everything here is simulated in the browser. In production the same screens sit on Stripe:
+   - POST /api/billing/invoices { service } → the server creates and finalises a Stripe invoice
+     (stripe.invoices.create + finalizeInvoice) and returns { number, amount_due, hosted_invoice_url, client_secret }.
+   - The app mounts Stripe's Payment Element with that client_secret (card numbers never touch Subbox's code),
+     or opens hosted_invoice_url. A Stripe webhook (invoice.paid) marks the invoice paid on the server.
+   - Pause, stay offers and cancelling map to subscription updates on the server
+     (pause_collection, a coupon, cancel_at_period_end). The UI only ever shows what the server confirms. */
+const Billing = {
+  test: true,
+  /* Stripe test cards: 4242… pays, 4000 0000 0000 0002 is declined. */
+  pay(method, card) {
+    return new Promise((ok, no) => setTimeout(() => (method === "card" && card === "4000000000000002" ? no(new Error("Your card was declined. Try 4242 4242 4242 4242.")) : ok()), method === "ideal" ? 1600 : 1100));
+  },
+};
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const dueDate = (x) => { const [d, m] = x.next.split(" "), mi = MONTHS.indexOf(m); return new Date(mi === 11 ? 2026 : 2027, mi, +d); };
+const fmtD = (d) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+const plusMonths = (d, n) => new Date(d.getFullYear(), d.getMonth() + n, d.getDate());
+const ACCT = {};
+function st(x) {
+  return (ACCT[x.id] ||= { state: "active", inv: "open", no: `SUB-2026-${1400 + SERVICES.indexOf(x) * 7}`, method: "", paidOn: "", offer: false, until: "" });
+}
+const yearPrice = (x) => +((st(x).offer ? 0.99 : DEAL) * 12).toFixed(2);
+const dueLabel = (x) => (x.soon ? "tomorrow" : x.next);
+const paidUntil = (x) => fmtD(st(x).inv === "paid" ? plusMonths(dueDate(x), 12) : dueDate(x));
+const testPill = (sm) => h`<span class="test-pill ${sm ? "is-sm" : ""}">Test mode</span>`;
+const WALLET = P === "ios" ? "Apple Pay" : P === "android" ? "Google Pay" : "Apple Pay or Google Pay";
+const BANKS = ["ING", "Rabobank", "ABN AMRO", "ASN Bank", "bunq", "Revolut"];
+
+/* Account page pieces */
+function statusBanner(x) {
+  const s = st(x);
+  if (s.state === "paused") return h`<div class="status-banner">${ic("pause")}<div class="sb-text"><b>Paused until ${s.until}</b><span>No charges while paused. Your login stays ready.</span></div><button class="btn btn-soft" data-billing="resume">Resume</button></div>`;
+  if (s.state === "cancelled") return h`<div class="status-banner is-ending">${ic("close")}<div class="sb-text"><b>Cancelled · active until ${s.until}</b><span>No more charges. Undo before then to keep your ${eur(DEAL)} price.</span></div><button class="btn btn-soft" data-billing="resume">Undo</button></div>`;
+  if (s.offer) return h`<div class="status-banner is-good">${ic("gift")}<div class="sb-text"><b>Stay offer applied</b><span>${eur(0.99)} a month for your next year.</span></div></div>`;
+  return "";
+}
+function billingSection(x) {
+  const s = st(x), paid = s.inv === "paid", open = s.inv === "open" && s.state !== "cancelled";
+  return h`<section aria-labelledby="bill-${x.id}">
+      <h2 class="section-label" id="bill-${x.id}">Billing ${Billing.test ? testPill(true) : ""}</h2>
+      <div class="group bill-group">
+        <div class="row"><span class="req-mini">${ic("receipt")}</span>
+          <div class="row-main"><div class="row-title">${paid ? `Paid until ${paidUntil(x)}` : open ? `${eur(yearPrice(x))} due ${dueLabel(x)}` : s.inv === "void" ? "No invoice due" : `${eur(yearPrice(x))} due ${dueLabel(x)}`}</div><div class="row-sub">Invoice ${s.no} · yearly</div></div>
+          ${paid ? h`<span class="tag tag-ok">${ic("check")}Paid</span>` : open ? h`<a class="btn btn-soft" href="${link("pay", { svc: x.id })}" id="payOpen">Pay</a>` : ""}
+        </div>
+        <div class="row"><span class="req-mini">${ic("card")}</span><div class="row-main"><div class="row-title">Payment method</div><div class="row-sub">${s.method || "Added when you pay"}</div></div></div>
+      </div>
+    </section>`;
+}
+
+/* Pay an invoice */
+function payBody(x = acc()) {
+  const s = st(x);
+  if (s.inv === "paid") return paidBody(x);
+  const amt = yearPrice(x), full = x.price * 12, vat = amt - amt / 1.21;
+  return h`${Billing.test ? h`<div class="test-banner" role="note">${testPill()}<span>No real money moves. Pay with card <b>4242 4242 4242 4242</b>, or <b>4000 0000 0000 0002</b> to see a decline. Don't enter a real card.</span></div>` : ""}
+    <section class="invoice" aria-labelledby="invTitle">
+      <div class="inv-head">${L(x.id, 48)}<div><p class="footnote">Invoice ${s.no} · due ${dueLabel(x)}</p><h1 class="inv-amount" id="invTitle">${eur(amt)}</h1></div></div>
+      <div class="inv-lines">
+        <div class="inv-line"><span>${x.name} ${x.plan}<small>12 months · ${fmtD(dueDate(x))} – ${fmtD(new Date(plusMonths(dueDate(x), 12) - 864e5))}</small></span><span>${eur(full)}</span></div>
+        <div class="inv-line is-off"><span>Launch price<small>${eur(DEAL)} a month instead of ${eur(x.price)}</small></span><span>−${eur(full - DEAL_YEAR)}</span></div>
+        ${s.offer ? h`<div class="inv-line is-off"><span>Stay offer<small>${eur(0.99)} a month for this year</small></span><span>−${eur(DEAL_YEAR - amt)}</span></div>` : ""}
+        <div class="inv-total"><span>Total</span><span>${eur(amt)}</span></div>
+        <p class="footnote">Includes 21% VAT (${eur(vat)}).</p>
+      </div>
+    </section>
+    <section aria-labelledby="pm">
+      <h2 class="section-label" id="pm">Pay with</h2>
+      <div class="group" role="radiogroup" aria-labelledby="pm" data-methods>
+        ${[["ideal", "iDEAL", "Pay from your Dutch bank", "bank"], ["card", "Card", "Visa, Mastercard, Amex", "card"], ["wallet", WALLET, "Confirm on your device", "wallet"]].map(([k, n, sub, i], j) => h`<button class="row radio-row pay-method" role="radio" aria-checked="${j === 0}" data-method="${k}"><span class="radio" aria-hidden="true"></span><span class="pm-ic">${ic(i)}</span><span class="row-main"><span class="row-title">${n}</span><span class="row-sub">${sub}</span></span></button>`)}
+      </div>
+      <div id="payFields">${methodFields("ideal")}</div>
+    </section>
+    <p class="pay-error" id="payErr" role="alert" hidden></p>
+    <div class="send-bar">
+      <button class="btn btn-accent btn-block" id="payBtn" disabled>Pay ${eur(amt)}</button>
+      <p class="footnote pay-note">${ic("lock")} Secured by Stripe. Card details never reach Subbox.</p>
+    </div>`;
+}
+function methodFields(m) {
+  if (m === "ideal") return h`<div class="bank-grid" role="radiogroup" aria-label="Your bank">${BANKS.map((b) => h`<button class="chip bank" role="radio" aria-checked="false" data-bank="${b}">${b}</button>`)}</div>`;
+  if (m === "card") return h`<div class="group card-fields">
+      <label class="cf"><span>Card number</span><input id="ccNum" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" maxlength="19" spellcheck="false"></label>
+      <div class="cf-row"><label class="cf"><span>Expiry</span><input id="ccExp" inputmode="numeric" autocomplete="off" placeholder="MM / YY" maxlength="7"></label><label class="cf"><span>CVC</span><input id="ccCvc" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4"></label></div>
+    </div>
+    <button class="btn btn-plain fill-test" data-fill-test>Use test card</button>`;
+  return h`<p class="footnote wallet-note">${ic("wallet")} You'll confirm with ${P === "android" ? "your fingerprint" : P === "ios" ? "Face ID" : "your phone or browser"}. In test mode this is simulated.</p>`;
+}
+function paidBody(x) {
+  const s = st(x);
+  return h`<section class="paid" aria-labelledby="paidT">
+      <span class="paid-ring" aria-hidden="true">${CHECK}</span>
+      <h1 class="title1" id="paidT">Paid ${eur(yearPrice(x))}</h1>
+      <p class="subhead">${x.name} is paid until ${paidUntil(x)}. Your receipt is on its way to ${ADDRESS}.</p>
+    </section>
+    <div class="group facts">
+      <div class="row"><span class="k">Invoice</span><span class="v">${s.no}</span></div>
+      <div class="row"><span class="k">Paid with</span><span class="v">${s.method}</span></div>
+      <div class="row"><span class="k">Date</span><span class="v">${s.paidOn}</span></div>
+    </div>
+    <div class="flow-actions">
+      <a class="btn btn-strong btn-block" href="${link("account", { svc: x.id })}">Done</a>
+      <button class="btn btn-plain btn-block" data-receipt>Download receipt</button>
+    </div>`;
+}
+
+/* Cancelling: three short steps. Every screen keeps a plain way forward: we make the case for staying, we never hide the exit. */
+const LEAVE = [["price", "It's too expensive"], ["time", "I don't watch it enough"], ["switch", "I'm switching to another service"], ["broken", "Something isn't working"], ["other", "Another reason"]];
+const stepDots = (n) => h`<div class="flow-dots" role="img" aria-label="Step ${n} of 3">${[1, 2, 3].map((i) => h`<i class="${i <= n ? "on" : ""}"></i>`)}</div>`;
+function cancelBody(x = acc()) {
+  const s = st(x), step = Q.get("step") || "why";
+  if (step === "done") return s.state === "cancelled" ? doneStep(x) : accountBody(x);
+  if (s.state === "cancelled") return doneStep(x);
+  return step === "offer" ? offerStep(x, Q.get("why") || "") : step === "confirm" ? confirmStep(x) : whyStep(x);
+}
+function whyStep(x) {
+  const save = x.price * 12 - DEAL_YEAR;
+  return h`${stepDots(1)}
+    <section class="leave-head">${L(x.id, 56)}<h1 class="title1">Cancel ${x.name}?</h1><p class="subhead">Before you decide, here's what you'd give up.</p></section>
+    <div class="group lose-list">
+      <div class="row"><span class="req-mini">${ic("tag")}</span><div class="row-main"><div class="row-title">Your ${eur(DEAL)} launch price</div><div class="row-sub">Coming back later costs ${eur(x.price)} a month.</div></div></div>
+      <div class="row"><span class="req-mini">${ic("gift")}</span><div class="row-main"><div class="row-title">${eur(save)} a year in savings</div><div class="row-sub">What Subbox saves you on ${x.name} every year.</div></div></div>
+      <div class="row"><span class="req-mini">${ic("lock")}</span><div class="row-main"><div class="row-title">Your login and sign-in codes</div><div class="row-sub">${svcAddr(x)} stops receiving ${x.name} mail.</div></div></div>
+    </div>
+    <section aria-labelledby="whyT">
+      <h2 class="section-label" id="whyT">Why are you leaving? <span class="footnote">Optional</span></h2>
+      <div class="group" role="radiogroup" aria-labelledby="whyT" data-why>${LEAVE.map(([k, l]) => h`<button class="row radio-row" role="radio" aria-checked="false" data-reason="${k}"><span class="radio" aria-hidden="true"></span><span class="row-main" style="font-size:var(--t-callout)">${l}</span></button>`)}</div>
+    </section>
+    <div class="send-bar flow-bar">
+      <a class="btn btn-strong btn-block" href="${link("account", { svc: x.id })}" data-keep>Keep ${x.name}</a>
+      <a class="btn btn-plain btn-block" id="leaveNext" href="${link("cancel", { svc: x.id, step: "offer" })}">Continue cancelling</a>
+    </div>`;
+}
+function offerStep(x, why) {
+  const swapTo = STREAMERS.map(([id]) => id).filter((id) => id !== "other" && !SERVICES.some((s) => s.id === id));
+  const o = why === "price"
+    ? { icon: "gift", title: `Stay for ${eur(0.99)} a month`, text: `Half your launch price for the next year: ${eur(0.99 * 12)} instead of ${eur(DEAL_YEAR)}. Same ${x.name}, same login.`, cta: h`<button class="btn btn-light btn-block" data-offer="discount">Stay for ${eur(0.99)} a month</button>` }
+    : why === "switch" && swapTo.length
+    ? { icon: "swap", title: "Swap instead of paying twice", text: `Move to another service at the same ${eur(DEAL)} a month. We set it up in about 5 minutes and ${x.name} ends when the new one is ready.`, extra: h`<div class="offer-chips" role="radiogroup" aria-label="Swap to">${swapTo.map((id, i) => h`<button class="chip" role="radio" aria-checked="${i === 0}" data-swap="${id}">${L(id, 22)}${nameOf(id)}</button>`)}</div>`, cta: h`<button class="btn btn-light btn-block" data-offer="swap">Swap to ${nameOf(swapTo[0])}</button>` }
+    : why === "broken"
+    ? { icon: "support", title: "Let us fix it first", text: `We'll set up a fresh ${x.name} account for free, usually in about 5 minutes. Your price stays the same.`, cta: h`<a class="btn btn-light btn-block" href="${link("request", { svc: x.id })}">Get a new account</a>` }
+    : { icon: "pause", title: "Pause instead", text: `Take a break for up to 3 months. No charges while paused, and your ${x.name} login stays ready for when you're back.`, extra: h`<div class="offer-chips" role="radiogroup" aria-label="Pause for">${[1, 2, 3].map((n) => h`<button class="chip" role="radio" aria-checked="${n === 2}" data-months="${n}">${n} month${n > 1 ? "s" : ""}</button>`)}</div>`, cta: h`<button class="btn btn-light btn-block" data-offer="pause">Pause for 2 months</button>` };
+  return h`${stepDots(2)}
+    <section class="offer-card brand-panel" aria-labelledby="offerT">
+      <span class="offer-ic">${ic(o.icon)}</span>
+      <p class="offer-kicker">A better option</p>
+      <h1 class="title1" id="offerT">${o.title}</h1>
+      <p class="offer-text">${o.text}</p>
+      ${o.extra || ""}
+      ${o.cta}
+    </section>
+    <div class="flow-actions">
+      <a class="btn btn-plain btn-block" href="${link("cancel", { svc: x.id, step: "confirm", why: why || null })}" id="leaveNext">No thanks, continue cancelling</a>
+    </div>`;
+}
+function confirmStep(x) {
+  const s = st(x), until = paidUntil(x);
+  return h`${stepDots(3)}
+    <section class="leave-head">${L(x.id, 56)}<h1 class="title1">Cancel ${x.name}?</h1><p class="subhead">Here's exactly what happens.</p></section>
+    <div class="group facts">
+      <div class="row"><span class="k">${x.name} keeps working until</span><span class="v">${until}</span></div>
+      <div class="row"><span class="k">Charges after today</span><span class="v">None</span></div>
+      <div class="row"><span class="k">${s.inv === "paid" ? "This year's payment" : "Open invoice"}</span><span class="v">${s.inv === "paid" ? "Already paid" : "Cancelled, nothing to pay"}</span></div>
+      <div class="row"><span class="k">Your ${eur(DEAL)} launch price</span><span class="v">Ends on ${until}</span></div>
+    </div>
+    <p class="footnote cred-note">You can undo this any time before ${until}.</p>
+    <div class="send-bar flow-bar">
+      <a class="btn btn-strong btn-block" href="${link("account", { svc: x.id })}" data-keep>Keep ${x.name}</a>
+      <button class="btn btn-danger btn-block" data-do-cancel>Cancel subscription</button>
+    </div>`;
+}
+function doneStep(x) {
+  const s = st(x);
+  return h`<section class="paid" aria-labelledby="doneT">
+      <span class="paid-ring is-neutral" aria-hidden="true">${ic("check")}</span>
+      <h1 class="title1" id="doneT">${x.name} is cancelled</h1>
+      <p class="subhead">You can keep using it until ${s.until}. We've sent a confirmation to ${ADDRESS}.</p>
+    </section>
+    <div class="group"><div class="row"><div class="row-main"><div class="row-title">Changed your mind?</div><div class="row-sub">Undo before ${s.until} to keep your ${eur(DEAL)} price.</div></div><button class="btn btn-soft" data-billing="resume">Undo</button></div></div>
+    <div class="flow-actions"><a class="btn btn-strong btn-block" href="${link("services")}">Done</a></div>`;
+}
+
 /* Service colour: the account page and a service's setup take on that service's colour. */
-const scopeName = () => (S === "account" ? acc().id : S === "setup" ? currentReq().svc : "");
+const scopeName = () => (["account", "pay", "cancel"].includes(S) ? acc().id : S === "setup" ? currentReq().svc : "");
 const scopeCls = () => (scopeName() && BRANDS[scopeName()] ? "brand-scope brand-wash" : "");
 const scopeVars = () => (scopeName() ? brandVars(scopeName()) : "");
 
 /* ---------- Navigation ---------- */
 const TABS = [["inbox", "Inbox", "inbox"], ["services", "Services", "services"], ["support", "Support", "support"]];
-const tabOf = (s) => (s === "detail" || s === "empty" ? "inbox" : s === "account" ? "services" : ["request", "setup", "address", "support"].includes(s) ? "support" : s);
+const tabOf = (s) => (s === "detail" || s === "empty" ? "inbox" : ["account", "pay", "cancel"].includes(s) ? "services" : ["request", "setup", "address", "support"].includes(s) ? "support" : s);
 function link(s, extra = {}) {
   const q = new URLSearchParams(location.search);
-  q.set("s", s); ["state", "svc", "kind", "q"].forEach((k) => q.delete(k));
+  q.set("s", s); ["state", "svc", "kind", "q", "step", "why"].forEach((k) => q.delete(k));
   Object.entries(extra).forEach(([k, v]) => v != null && q.set(k, v));
   return "?" + q.toString();
 }
@@ -529,15 +725,19 @@ const statusBar = (onHero) => raw(P === "android"
 
 function titleFor(s) {
   if (s === "account") return acc().name;
+  if (s === "pay") return "Pay invoice";
+  if (s === "cancel") return `Cancel ${acc().name}`;
   if (s === "setup") return nameOf(currentReq().svc);
   if (s === "request") return KIND === "new" ? "New subscription" : "New account";
   return { services: "Services", address: "Address", detail: "Prime Video", support: "Support" }[s] || "Inbox";
 }
-const PUSHED = ["detail", "request", "setup", "address", "account"];
-const BACK = { detail: ["inbox", "Inbox"], request: ["support", "Cancel"], setup: ["support", "Support"], address: ["support", "Support"], account: ["services", "Services"] };
+const PUSHED = ["detail", "request", "setup", "address", "account", "pay", "cancel"];
+const MODAL = ["request", "pay", "cancel"]; // focused flows: no tab bar
+const backHref = () => (S === "pay" || S === "cancel" ? link("account", { svc: acc().id }) : link(BACK[S][0]));
+const BACK = { pay: ["account", "Back"], cancel: ["account", "Back"], detail: ["inbox", "Inbox"], request: ["support", "Cancel"], setup: ["support", "Support"], address: ["support", "Support"], account: ["services", "Services"] };
 
 function bodyFor(s) {
-  return ({ services: servicesBody, account: accountBody, address: addressBody, detail: detailBody, empty: emptyBody, support: supportBody, request: requestBody, setup: setupBody }[s] || (() => ""))();
+  return ({ services: servicesBody, account: accountBody, pay: () => payBody(), cancel: () => cancelBody(), address: addressBody, detail: detailBody, empty: emptyBody, support: supportBody, request: requestBody, setup: setupBody }[s] || (() => ""))();
 }
 
 /* Account menu: appearance, address, help, sign out. A native popover: light dismiss, Esc and focus return come free. */
@@ -579,17 +779,17 @@ function iosShell() {
   }
   const pushed = PUSHED.includes(S), b = BACK[S];
   const nav = !pushed ? h`<div class="ios-title"><h1 class="large-title">${titleFor(S)}</h1><a class="avatar" aria-label="Profile and address" href="${link("address")}" style="text-decoration:none">A</a></div>`
-    : h`<div class="ios-nav"><a class="back" href="${link(b[0])}" style="text-decoration:none">${S === "request" ? "" : ic("back")} ${b[1]}</a>${S === "address" ? h`<span class="headline" style="position:absolute;left:50%;transform:translateX(-50%)">Address</span>` : ""}</div>`;
-  return h`<div class="phone ios ${S === "request" ? "no-tabs" : ""} ${scopeCls()}" style="${scopeVars()}">${statusBar(false)}${nav}
+    : h`<div class="ios-nav"><a class="back" href="${backHref()}" style="text-decoration:none">${S === "request" ? "" : ic("back")} ${b[1]}</a>${S === "address" ? h`<span class="headline" style="position:absolute;left:50%;transform:translateX(-50%)">Address</span>` : ""}</div>`;
+  return h`<div class="phone ios ${MODAL.includes(S) ? "no-tabs" : ""} ${scopeCls()}" style="${scopeVars()}">${statusBar(false)}${nav}
     <div class="page" ${raw(pushed ? 'style="padding-top:12px"' : "")}>${bodyFor(S)}</div>
-    ${S === "request" ? raw('<div class="home-ind"></div>') : tabs}</div>`;
+    ${MODAL.includes(S) ? raw('<div class="home-ind"></div>') : tabs}</div>`;
 }
 
 function androidShell() {
   const nav = h`<nav class="navbar-android" aria-label="Navigation">${TABS.map(([k, l, i]) => h`<button data-href="${link(k)}" ${raw(tabOf(S) === k ? 'aria-current="page"' : "")}><span class="pill">${ic(i)}</span>${l}</button>`)}</nav><div class="gesture"></div>`;
   const isDetail = PUSHED.includes(S);
   const bar = isDetail
-    ? h`<div class="appbar"><a class="back" href="${link(BACK[S][0])}" aria-label="Back" style="color:inherit">${ic("arrowBack")}</a><h1>${S === "account" ? "" : titleFor(S)}</h1></div>`
+    ? h`<div class="appbar"><a class="back" href="${backHref()}" aria-label="Back" style="color:inherit">${ic("arrowBack")}</a><h1>${["account", "pay", "cancel"].includes(S) ? "" : titleFor(S)}</h1></div>`
     : h`<div class="appbar"><h1>${titleFor(S)}</h1><button class="icon-btn" aria-label="Search">${ic("search")}</button><span class="avatar" aria-label="Profile" style="margin-right:8px">A</span></div>`;
   if (S === "inbox") {
     return h`<div class="phone android">
@@ -610,7 +810,7 @@ function androidShell() {
       ${nav}</div>`;
   }
   const body = h`<div class="page" style="padding-top:${isDetail ? 16 : 4}px">${bodyFor(S)}</div>`;
-  return h`<div class="phone android ${S === "request" ? "no-tabs" : ""} ${scopeCls()}" style="${scopeVars()}">${statusBar(false)}${bar}${body}${S === "request" ? raw('<div class="gesture"></div>') : nav}</div>`;
+  return h`<div class="phone android ${MODAL.includes(S) ? "no-tabs" : ""} ${scopeCls()}" style="${scopeVars()}">${statusBar(false)}${bar}${body}${MODAL.includes(S) ? raw('<div class="gesture"></div>') : nav}</div>`;
 }
 
 const countBadge = () => { const n = needCount(); return h`<span class="count" ${raw(n ? "" : "hidden")}>${n}</span>`; };
@@ -628,7 +828,7 @@ function webShell() {
     detail = S === "setup" ? h`<div class="brand-scope" style="${brandVars(currentReq().svc)}">${setupBody()}</div>` : S === "address" ? addressBody() : requestBody();
   } else {
     list = h`<div class="listcol-head"><h1 class="title2">Services</h1></div><div class="brand-panel brand-card">${servicesTotal()}</div>${servicesList()}`;
-    detail = h`<div id="accDetail" class="brand-scope" style="${brandVars(acc().id)}">${accountBody()}</div>`;
+    detail = h`<div id="accDetail" class="brand-scope" style="${brandVars(acc().id)}">${S === "pay" ? payBody() : S === "cancel" ? cancelBody() : accountBody()}</div>`;
   }
   return h`<div class="web s-${S}">
     <aside class="side">
@@ -650,7 +850,7 @@ let NARROW = P === "web" && NARROW_MQ.matches;
 function mwebShell() {
   const pushed = PUSHED.includes(S), b = BACK[S];
   const top = pushed
-    ? h`<a class="mw-back" href="${link(b[0])}">${S === "request" ? "" : ic("back")}${b[1]}</a><span class="mw-title">${titleFor(S)}</span>`
+    ? h`<a class="mw-back" href="${backHref()}">${S === "request" ? "" : ic("back")}${b[1]}</a><span class="mw-title">${titleFor(S)}</span>`
     : h`<a class="brand" href="${link("inbox")}" aria-label="Subbox home"><span class="brand-mark">${ic("box")}</span>Subbox</a>`;
   const tabs = pushed ? "" : h`<nav class="mw-tabs" aria-label="Main">${TABS.map(([k, l, i]) => h`<button data-href="${link(k)}" ${raw(tabOf(S) === k ? 'aria-current="page"' : "")}>${ic(i)}${l}${k === "inbox" ? countBadge() : ""}</button>`)}</nav>`;
   const body = S === "inbox"
@@ -1042,6 +1242,103 @@ document.addEventListener("click", (e) => {
     const ready = gate(v).then(() => { if (!shown) { v.textContent = DOTS; } return VAULT.get(cp.dataset.secret) || ""; });
     copyLater(ready);
     ready.then(() => { cp._busy = false; toast("Password copied"); Motion.copied(cp); });
+  }
+});
+
+/* Billing: pay an invoice (test mode), pause, stay offers, cancel and undo. */
+const luhn = (n) => { let sum = 0; for (let i = 0; i < n.length; i++) { let d = +n[n.length - 1 - i]; if (i % 2) { d *= 2; if (d > 9) d -= 9; } sum += d; } return n.length >= 15 && sum % 10 === 0; };
+const expOk = (v) => { const m = /^(\d{2}) \/ (\d{2})$/.exec(v); if (!m || +m[1] < 1 || +m[1] > 12) return false; const y = 2000 + +m[2], mo = +m[1]; return y > 2026 || (y === 2026 && mo >= 12); };
+const pick = (sel) => document.querySelector(sel);
+function payMethod() { return pick('[data-method][aria-checked="true"]')?.dataset.method || "ideal"; }
+function payValid() {
+  const btn = pick("#payBtn"); if (!btn || btn.classList.contains("is-sending")) return;
+  const m = payMethod();
+  btn.disabled = m === "ideal" ? !pick('[data-bank][aria-checked="true"]')
+    : m === "card" ? !(luhn((pick("#ccNum")?.value || "").replace(/\D/g, "")) && expOk(pick("#ccExp")?.value || "") && /^\d{3,4}$/.test(pick("#ccCvc")?.value || "")) : false;
+}
+function setChecked(btn, groupSel) { btn.closest(groupSel).querySelectorAll('[role="radio"]').forEach((b) => b.setAttribute("aria-checked", String(b === btn))); }
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.id === "ccNum") t.value = t.value.replace(/\D/g, "").slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 ");
+  else if (t.id === "ccExp") { const d = t.value.replace(/\D/g, "").slice(0, 4); t.value = d.length > 2 ? `${d.slice(0, 2)} / ${d.slice(2)}` : d; }
+  else if (t.id === "ccCvc") t.value = t.value.replace(/\D/g, "").slice(0, 4);
+  else return;
+  pick("#payErr").hidden = true; payValid();
+});
+document.addEventListener("click", (e) => {
+  const m = e.target.closest("[data-method]");
+  if (m) { setChecked(m, "[data-methods]"); const f = pick("#payFields"); f.innerHTML = methodFields(m.dataset.method); f.querySelector("input")?.focus(); pick("#payErr").hidden = true; payValid(); return; }
+  const bank = e.target.closest("[data-bank]");
+  if (bank) { setChecked(bank, ".bank-grid"); payValid(); return; }
+  if (e.target.closest("[data-fill-test]")) { pick("#ccNum").value = "4242 4242 4242 4242"; pick("#ccExp").value = "12 / 34"; pick("#ccCvc").value = "123"; payValid(); return; }
+
+  const pay = e.target.closest("#payBtn");
+  if (pay && !pay.disabled) {
+    const x = acc(), s = st(x), method = payMethod(), num = (pick("#ccNum")?.value || "").replace(/\D/g, "");
+    const label = method === "ideal" ? `iDEAL · ${pick('[data-bank][aria-checked="true"]').dataset.bank}` : method === "card" ? `${num[0] === "5" ? "Mastercard" : num[0] === "3" ? "Amex" : "Visa"} •••• ${num.slice(-4)}` : WALLET.split(" or ")[0];
+    const was = pay.innerHTML;
+    pay.disabled = true; pay.classList.add("is-sending"); pick("#payErr").hidden = true;
+    Motion.morph(pay, `<span class="spin" aria-hidden="true"></span>${method === "ideal" ? "Opening your bank" : method === "wallet" ? "Confirming" : "Processing"}`);
+    /* API: POST /api/billing/invoices/{no}/pay — in production Stripe confirms the payment; we wait for invoice.paid. */
+    Billing.pay(method, num).then(() => {
+      document.querySelectorAll("#payFields input").forEach((i) => (i.value = "")); // never keep card data around
+      Object.assign(s, { inv: "paid", method: label, paidOn: fmtD(new Date(now())) });
+      TODAY.unshift({ service: x.name, title: x.name, sub: "Paid · yearly", amount: eur(yearPrice(x)), time: "Just now" });
+      toast("Payment received");
+      go(link("pay", { svc: x.id }), { replace: true });
+    }).catch((err) => {
+      pay.classList.remove("is-sending"); pay.innerHTML = was; payValid();
+      const el = pick("#payErr"); el.textContent = err.message; el.hidden = false;
+      if (!Motion.calm) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+    });
+    return;
+  }
+  if (e.target.closest("[data-receipt]")) {
+    const x = acc(), s = st(x);
+    const txt = [`Subbox receipt${Billing.test ? " (TEST MODE, no money moved)" : ""}`, "", `Invoice   ${s.no}`, `Date      ${s.paidOn}`, `Service   ${x.name} ${x.plan}, 12 months`, `Paid with ${s.method}`, `Total     ${eur(yearPrice(x))} (incl. 21% VAT ${eur(yearPrice(x) - yearPrice(x) / 1.21)})`, "", `Subbox · ${ME.domain}`].join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" })); a.download = `Subbox-${s.no}.txt`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return;
+  }
+
+  const reason = e.target.closest("[data-reason]");
+  if (reason) { setChecked(reason, "[data-why]"); pick("#leaveNext").setAttribute("href", link("cancel", { svc: acc().id, step: "offer", why: reason.dataset.reason })); return; }
+  const mo = e.target.closest("[data-months]");
+  if (mo) { setChecked(mo, ".offer-chips"); const n = +mo.dataset.months; pick('[data-offer="pause"]').textContent = `Pause for ${n} month${n > 1 ? "s" : ""}`; return; }
+  const sw = e.target.closest("[data-swap]");
+  if (sw) { setChecked(sw, ".offer-chips"); pick('[data-offer="swap"]').textContent = `Swap to ${nameOf(sw.dataset.swap)}`; return; }
+
+  const offer = e.target.closest("[data-offer]");
+  if (offer) {
+    const x = acc(), s = st(x), back = link("account", { svc: x.id });
+    /* API: PATCH /api/subscriptions/{id} { offer | pause | swap } */
+    if (offer.dataset.offer === "discount") { s.offer = true; toast(`${eur(0.99)} a month, applied`); go(back, { replace: true }); }
+    if (offer.dataset.offer === "pause") {
+      const n = +(pick('[data-months][aria-checked="true"]')?.dataset.months || 2);
+      Object.assign(s, { state: "paused", until: fmtD(plusMonths(new Date(now()), n)) }); toast(`${x.name} paused`); go(back, { replace: true });
+    }
+    if (offer.dataset.offer === "swap") {
+      const to = pick('[data-swap][aria-checked="true"]').dataset.swap;
+      Object.assign(s, { state: "cancelled", until: paidUntil(x) }); if (s.inv === "open") s.inv = "void";
+      const old = REQUESTS.findIndex((r) => r.svc === to); if (old > -1) REQUESTS.splice(old, 1);
+      REQUESTS.unshift({ svc: to, kind: "new", total: 300, ends: now() + 300000 });
+      toast(`Setting up ${nameOf(to)}`); go(link("setup", { svc: to, kind: "new" }), { replace: true });
+    }
+    return;
+  }
+  if (e.target.closest("[data-do-cancel]")) {
+    const x = acc(), s = st(x);
+    /* API: POST /api/subscriptions/{id}/cancel → Stripe cancel_at_period_end; an open invoice is voided. */
+    s.until = paidUntil(x); s.state = "cancelled"; if (s.inv === "open") s.inv = "void";
+    TODAY.unshift({ service: x.name, title: x.name, sub: `Cancelled · active until ${s.until}`, time: "Just now" });
+    go(link("cancel", { svc: x.id, step: "done" }), { replace: true });
+    return;
+  }
+  if (e.target.closest('[data-billing="resume"]')) {
+    const x = acc(), s = st(x);
+    Object.assign(s, { state: "active", until: "" }); if (s.inv === "void") s.inv = "open";
+    toast(`${x.name} is back on`); go(link("account", { svc: x.id }), { replace: true });
   }
 });
 
