@@ -203,6 +203,22 @@ function nowCard(items = nowList(), top = "") {
   </section>`;
 }
 
+/* The Now card drawn straight onto a full-bleed hero (iPhone, Android, phone web): no card of its own. */
+const heroNow = () => raw(String(nowCard()).replace('<section class="hero now"', '<section class="now"'));
+
+/* Phone web: the header sits on the hero until the hero scrolls away, then turns into the usual glass bar.
+   The browser's toolbar colour follows. */
+function heroChrome(measure) {
+  const web = document.querySelector(".mweb"), hd = document.querySelector(".mw-head"); if (!web || !hd) return;
+  if (measure && scrollY < 4) web.style.setProperty("--mw-head-h", hd.offsetHeight + "px");
+  const hero = web.querySelector(".mw-hero:not(.is-plain)");
+  const over = !!hero && hero.getBoundingClientRect().bottom > hd.offsetHeight + 12;
+  web.classList.toggle("is-on-hero", over);
+  web.classList.toggle("is-hero-scrolled", over && scrollY > 4);
+  const meta = document.querySelector('meta[name="theme-color"]'), dark = document.documentElement.classList.contains("theme-dark");
+  if (meta) meta.content = over ? (dark ? "#4A0C1D" : "#8E1B3A") : dark ? "#120B0D" : "#F7F1F1";
+}
+
 /* Search: matches service, kind, title, code and amount. All words must match. */
 const hay = (x) => [x.service, x.kind, x.title, x.sub, x.code, x.code && `${x.code.slice(0, 3)} ${x.code.slice(3)}`, x.amount].filter(Boolean).join(" ").toLowerCase();
 const matches = (x) => SEARCH.trim().toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay(x).includes(w));
@@ -242,7 +258,7 @@ const noResults = () => h`<div class="no-results" role="status"><span class="req
 
 /* Inbox list (search results when a search is active). */
 function results() {
-  if (P === "web" && NARROW && !SEARCH) return h`${nowCard()}${todayGroup()}`;
+  if (P === "web" && NARROW && !SEARCH) return todayGroup();
   const body = h`${needsGroup()}${todayGroup()}`;
   return String(body).trim() ? body : noResults();
 }
@@ -530,7 +546,7 @@ function iosShell() {
       <div class="hero" style="padding-top:0">${statusBar(true)}
         <div class="hero-top">${addressChip(true)}<a class="avatar" aria-label="Profile and address" href="${link("address")}" style="text-decoration:none">A</a></div>
         <h1 class="sr">Inbox</h1>
-        ${raw(String(nowCard()).replace('<section class="hero now"', '<section class="now"'))}
+        ${heroNow()}
       </div>
       <div class="page float-card">${todayGroup()}</div>
       ${Q.has("card") ? "" : tabs}</div>`;
@@ -549,9 +565,17 @@ function androidShell() {
   const bar = isDetail
     ? h`<div class="appbar"><a class="back" href="${link(BACK[S][0])}" aria-label="Back" style="color:inherit">${ic("arrowBack")}</a><h1>${S === "account" ? "" : titleFor(S)}</h1></div>`
     : h`<div class="appbar"><h1>${titleFor(S)}</h1><button class="icon-btn" aria-label="Search">${ic("search")}</button><span class="avatar" aria-label="Profile" style="margin-right:8px">A</span></div>`;
-  const body = S === "inbox"
-    ? h`<div style="padding:0 16px 14px">${addressChip(false)}</div>${nowCard()}<div class="page float-card" style="margin-top:24px">${todayGroup()}</div>`
-    : h`<div class="page" style="padding-top:${isDetail ? 16 : 4}px">${bodyFor(S)}</div>`;
+  if (S === "inbox") {
+    return h`<div class="phone android">
+      <div class="hero" style="padding-top:0">${statusBar(true)}
+        <div class="hero-top">${addressChip(true)}<span class="avatar" aria-label="Profile">A</span></div>
+        <h1 class="sr">Inbox</h1>
+        ${heroNow()}
+      </div>
+      <div class="page float-card">${todayGroup()}</div>
+      ${Q.has("card") ? "" : nav}</div>`;
+  }
+  const body = h`<div class="page" style="padding-top:${isDetail ? 16 : 4}px">${bodyFor(S)}</div>`;
   return h`<div class="phone android ${S === "request" ? "no-tabs" : ""} ${scopeCls()}" style="${scopeVars()}">${statusBar(false)}${bar}${body}${S === "request" ? raw('<div class="gesture"></div>') : nav}</div>`;
 }
 
@@ -580,7 +604,7 @@ function webShell() {
       <button class="side-foot" popovertarget="acct" aria-label="Account menu for ${ME.name}"><span class="avatar" aria-hidden="true">${ME.name[0]}</span><span class="side-who"><span style="font-weight:600">${ME.name}</span><span class="footnote">${SERVICES.length} services</span></span>${ic("chev", "chev side-chev")}</button>
     </aside>
     <main class="listcol">${list}</main>
-    <section class="detailcol" aria-label="Details"><div class="inner">${detail}</div></section>
+    <section class="detailcol" aria-label="Details" style="${tabOf(S) === "services" ? brandVars(acc().id) : S === "setup" ? brandVars(currentReq().svc) : ""}"><div class="inner">${detail}</div></section>
     ${accountMenu()}
   </div>`;
 }
@@ -596,9 +620,9 @@ function mwebShell() {
     : h`<a class="brand" href="${link("inbox")}" aria-label="Subbox home"><span class="brand-mark">${ic("box")}</span>Subbox</a>`;
   const tabs = pushed ? "" : h`<nav class="mw-tabs" aria-label="Main">${TABS.map(([k, l, i]) => h`<button data-href="${link(k)}" ${raw(tabOf(S) === k ? 'aria-current="page"' : "")}>${ic(i)}${l}${k === "inbox" ? countBadge() : ""}</button>`)}</nav>`;
   const body = S === "inbox"
-    ? h`<h1 class="sr">Inbox</h1><div class="mw-tools ${SEARCH ? "is-searching" : ""}">${addressChip(false)}<button class="icon-btn mw-search-btn" data-search-open aria-label="Search your inbox">${ic("search")}</button>${searchBox()}</div><div id="results">${results()}</div>`
+    ? h`<h1 class="sr">Inbox</h1><section class="mw-hero ${SEARCH ? "is-plain" : ""}" aria-label="Needs you now"><div class="mw-tools ${SEARCH ? "is-searching" : ""}">${addressChip(true)}<button class="icon-btn mw-search-btn" data-search-open aria-label="Search your inbox">${ic("search")}</button>${searchBox()}</div><div id="nowSlot">${SEARCH ? "" : heroNow()}</div></section><div id="results">${results()}</div>`
     : h`${pushed ? "" : h`<h1 class="large-title">${titleFor(S)}</h1>`}${bodyFor(S)}`;
-  return h`<div class="mweb s-${S} ${scopeCls()}" style="${scopeVars()}">
+  return h`<div class="mweb s-${S} ${S === "inbox" && !SEARCH ? "is-on-hero" : ""} ${scopeCls()}" style="${scopeVars()}">
     <header class="mw-head"><div class="mw-bar">${top}<button class="avatar" popovertarget="acct" aria-label="Account menu">${ME.name[0]}</button></div>${tabs}</header>
     <main class="page mw-main">${body}</main>
     <footer class="mw-foot"><span class="brand-mark" aria-hidden="true">${ic("box")}</span><a href="../site/index.html#faq">Help</a><a href="../site/index.html#privacy">Privacy</a><a href="mailto:support@${ME.domain}">Contact</a><span>© 2026 Subbox</span></footer>
@@ -625,6 +649,7 @@ function render({ first = false } = {}) {
   if (total) Motion.roll(total, total.textContent, { from: 0, offset: 150, stagger: 40 });
   document.querySelectorAll(".pass [data-roll-amount] > span").forEach((g) => Motion.roll(g, g.textContent, { from: 0, offset: 160 }));
   wireNow();
+  heroChrome(true);
   Motion.indicators(); Motion.spotlight(); Motion.toggles();
   if (first) Motion.enter();
   tick();
@@ -664,6 +689,7 @@ NARROW_MQ.addEventListener("change", () => { if (P !== "web") return; NARROW = N
 /* Compact header once the page scrolls: the brand row folds away, the tabs stay. */
 addEventListener("scroll", () => {
   const hd = document.querySelector(".mw-head"); if (!hd) return;
+  heroChrome();
   const room = document.documentElement.scrollHeight - innerHeight; // only fold when the page is long enough to stay scrolled
   if (!hd.classList.contains("is-scrolled") && scrollY > 48 && room > 160) hd.classList.add("is-scrolled");
   else if (hd.classList.contains("is-scrolled") && scrollY < 8) hd.classList.remove("is-scrolled");
@@ -757,6 +783,14 @@ function onSearch(v) {
   const q = new URLSearchParams(location.search);
   if (v) q.set("q", v); else q.delete("q");
   history.replaceState(history.state, "", "?" + q.toString());
+  const hero = document.querySelector(".mw-hero");
+  if (hero && hero.classList.contains("is-plain") !== !!v) {
+    hero.classList.toggle("is-plain", !!v);
+    hero.closest(".mweb").classList.toggle("is-on-hero", !v);
+    const slot = document.getElementById("nowSlot"); slot.innerHTML = v ? "" : heroNow();
+    if (!v) { rollIn(slot); wireNow(slot); }
+    heroChrome();
+  }
   const box = document.getElementById("results"); if (!box) return;
   box.innerHTML = results();
   rollIn(box); wireNow(box); tick();
@@ -986,6 +1020,7 @@ document.addEventListener("click", (e) => {
   history.replaceState(history.state, "", link("account", { svc: x.id }));
   readRoute();
   holder.setAttribute("style", brandVars(x.id));
+  holder.closest(".detailcol").setAttribute("style", brandVars(x.id));
   holder.innerHTML = accountBody(x);
   holder.querySelectorAll("[data-roll-amount] > span").forEach((g) => Motion.roll(g, g.textContent, { from: 0, offset: 120 }));
   holder.querySelectorAll(":scope > *").forEach((el, i) => { if (Motion.calm) return; el.style.animationDelay = i * 40 + "ms"; el.classList.add("enter"); el.addEventListener("animationend", () => el.classList.remove("enter"), { once: true }); });

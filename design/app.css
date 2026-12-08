@@ -674,3 +674,77 @@ html[data-nav="back"]::view-transition-new(root) { animation: 380ms var(--spring
   .acct:popover-open, .mail-dlg[open], .mail-dlg::backdrop, .mw-tools.is-searching .search, .step-swap > li { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* ---------- One hero, every platform ----------
+   The iPhone look everywhere: the wine hero runs edge to edge from the top, the Now card's content sits right on it,
+   and today's list floats on the page below. */
+.android > .hero { margin: 0; padding: 0 0 var(--s5); border-radius: 0 0 32px 32px; background: var(--hero-solid); box-shadow: none; }
+.android > .hero .now { background: none; box-shadow: none; padding-top: 0; }
+.android .hero-top { display: flex; justify-content: space-between; align-items: center; padding: var(--s2) var(--s4) var(--s4); position: relative; z-index: 2; }
+.android .hero-top .avatar { box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); }
+.android > .float-card { margin: var(--s5) var(--s4) 0; }
+
+/* Phone web: the hero starts under the header and fills the width */
+.mweb { overflow-x: clip; }
+.mw-hero { position: relative; display: flex; flex-direction: column; gap: var(--s3); }
+.mw-hero:not(.is-plain) {
+  --pad: max(var(--s4), calc(50vw - 304px));
+  margin: calc(-1 * var(--mw-head-h, 124px) - var(--s3)) calc(50% - 50vw) 0;
+  padding: calc(var(--mw-head-h, 124px) + var(--s3) - 4px) var(--pad) var(--s6);
+  background: var(--hero-solid); color: #fff; border-radius: 0 0 36px 36px; isolation: isolate; }
+.mw-hero:not(.is-plain)::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(60% 40% at 12% 30%, rgba(255,255,255,.10), transparent 70%); }
+.mw-hero .now { background: none; box-shadow: none; padding: var(--s2) 0 0; border-radius: 0; }
+.mw-hero .now-slide { padding-left: 2px; padding-right: 2px; }
+/* On a full-bleed hero the white button needs no shadow (it was clipped by the swipe track into a pale band) */
+.mw-hero .btn-light, .ios > .hero .btn-light, .android > .hero .btn-light { box-shadow: none; }
+.mw-hero:not(.is-plain) .mw-search-btn { background: rgba(255,255,255,.18); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.mw-hero:not(.is-plain) .search { background: rgba(255,255,255,.94); }
+.mw-main > .mw-hero { margin-bottom: 0; }
+/* Header while it sits on the hero: transparent, white type, glass tabs */
+.mweb.is-on-hero .mw-head { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.mweb.is-on-hero .mw-bar .brand { color: #fff; }
+/* Once the hero starts scrolling, the bar turns solid brand colour so nothing shows through behind the tabs. */
+.mweb.is-on-hero.is-hero-scrolled .mw-head { background: var(--hero-solid); box-shadow: 0 1px 0 rgba(255,255,255,.08); }
+.mweb.is-on-hero .mw-bar .brand-mark { background: rgba(255,255,255,.2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.mweb.is-on-hero .mw-bar .avatar { box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); }
+.mweb.is-on-hero .mw-tabs { background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.mweb.is-on-hero .mw-tabs button { color: rgba(255,255,255,.86); }
+.mweb.is-on-hero .mw-tabs button[aria-current="page"] { color: var(--wine-800, #6E1229); }
+.mweb.is-on-hero .mw-tabs .ind { background: #fff; }
+.theme-dark .mweb.is-on-hero .mw-tabs button[aria-current="page"] { color: #fff; }
+.theme-dark .mweb.is-on-hero .mw-tabs .ind { background: rgba(255,255,255,.2); box-shadow: none; }
+.mw-head .brand, .mw-tabs button, .mw-tabs, .mw-head { transition: background var(--dur-2) var(--ease), color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+
+/* ---------- Desktop: the brand carries the layout ----------
+   The sidebar takes the hero's wine; the columns are clean neutrals instead of tinted fills; the detail pane
+   gets a soft wash of the current colour (wine, or the service you are looking at). */
+.web {
+  --side: radial-gradient(130% 55% at 100% 0%, rgba(242,163,179,.42) 0%, transparent 60%), linear-gradient(180deg, #8E1B3A 0%, #74142F 55%, #5E0F25 100%);
+}
+:root:not(.theme-dark) .web { --bg: #F5F5F7; --surface-2: #FAFAFB; --separator: #E5E3E5; }
+.theme-dark .web { --side: radial-gradient(130% 55% at 100% 0%, rgba(184,50,79,.45) 0%, transparent 60%), linear-gradient(180deg, #4A0C1D 0%, #2E0812 60%, #1C060C 100%); }
+.web .side { background: var(--side); color: #fff; border-right: 0; }
+.web .side .brand { color: #fff; }
+.web .side .brand-mark { background: rgba(255,255,255,.18); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
+.web .side-addr { background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.web .side-addr .footnote { color: rgba(255,255,255,.72); }
+.web .side-addr .a { color: #fff; }
+.web .side-addr .btn-soft { background: #fff; color: var(--wine-700); }
+.web .side-addr .btn-soft:hover { background: rgba(255,255,255,.9); }
+.web .side-addr a.footnote { color: #fff !important; opacity: .9; }
+.web .side-nav button { color: rgba(255,255,255,.82); }
+.web .side-nav button:hover { background: rgba(255,255,255,.08); }
+.web .side-nav button[aria-current="page"], .web .side-nav button[aria-current="page"] .icon { color: #fff; }
+.web .side-nav .ind { background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.web .side-nav .count { color: rgba(255,255,255,.9); background: rgba(255,255,255,.16); border-radius: var(--r-pill); padding: 1px 8px; font-size: var(--t-caption); }
+.web .side-foot { color: #fff; }
+.web .side-foot .footnote { color: rgba(255,255,255,.7); }
+.web .side-foot:hover { background: rgba(255,255,255,.08); }
+.web .side-chev { color: rgba(255,255,255,.6); }
+.web .side-foot .avatar { box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); }
+.web .listcol { background: var(--bg); border-right: 1px solid var(--separator); }
+.web .detailcol { background: radial-gradient(85% 440px at 50% -60px, color-mix(in srgb, var(--b-chart) 16%, transparent) 0%, transparent 72%), var(--surface); }
+.theme-dark .web .detailcol { background: radial-gradient(85% 440px at 50% -60px, color-mix(in srgb, var(--b-chart) 22%, transparent) 0%, transparent 72%), var(--surface); }
+.web :focus-visible { outline-color: var(--wine-300); }
+.web .side :focus-visible { outline-color: #fff; }
